@@ -27,6 +27,7 @@
   .desc { color:#bbb; font-style:italic; max-width:720px; }
   .none { color:#777; }
   .count { color:#777; font-size:14px; }
+  body.embed header { display:none; }
 </style>
 </head>
 <body>
@@ -43,6 +44,7 @@
 
 <script>
 "use strict";
+if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("embed");
 const DATA = /*__FALDONPEDIA_DATA__*/;
 const monstersById = new Map(DATA.monsters.map(m => [m.id, m]));
 const itemsById = new Map(DATA.items.map(i => [i.id, i]));

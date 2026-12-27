@@ -469,6 +469,31 @@ function clearPortals(){
     });
 }
 
+// Side panel embedding faldonpedia.html (static, same-origin iframe).
+// ?embed=1 tells the Faldonpedia page to hide its own header.
+function openFaldonpediaPanel(kind, id) {
+    var panel = document.getElementById("faldonpedia_panel");
+    var frame = document.getElementById("faldonpedia_frame");
+    var openLink = document.getElementById("panel_open");
+    var title = document.getElementById("panel_title");
+    if (!panel || !frame) return;
+    var url = "faldonpedia.html?embed=1#/" + kind + "/" + id;
+    if (frame.getAttribute("src") !== url) {
+        frame.setAttribute("src", url);
+    }
+    if (openLink) openLink.setAttribute("href", "faldonpedia.html#/" + kind + "/" + id);
+    if (title) {
+        var info = kind === "monster" ? monsterById[id] : null;
+        title.textContent = info ? info.name : "Faldonpedia";
+    }
+    panel.hidden = false;
+}
+
+function closeFaldonpediaPanel() {
+    var panel = document.getElementById("faldonpedia_panel");
+    if (panel) panel.hidden = true;
+}
+
 function drawSpawns(mapNr, monsterId) {
 
     for (var i = 0; i < spawnData.length; i++) {
@@ -522,6 +547,14 @@ function drawSpawns(mapNr, monsterId) {
             new OpenSeadragon.Point(vx, vy),
             OpenSeadragon.Placement.CENTER
         );
+        elem.spawn = spawn;
+        new OpenSeadragon.MouseTracker({
+            element: elem,
+            clickHandler: function (e) {
+                var sp = e.eventSource.element.spawn;
+                openFaldonpediaPanel("monster", sp.monster);
+            }
+        });
         console.log("Spawn for " + monsterId + " found at x: " + vx + " , y: " + vy);
     }
 }
@@ -598,6 +631,12 @@ function startApp() {
     selectMonster(0);
     selectMap(DEFAULT_MAP);
 
+
+    var panelClose = document.getElementById("panel_close");
+    if (panelClose) panelClose.addEventListener("click", closeFaldonpediaPanel);
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeFaldonpediaPanel();
+    });
 
     initMonsterCombobox();
 

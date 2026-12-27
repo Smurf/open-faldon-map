@@ -130,3 +130,22 @@ label {
   .combobox input{ min-width:150px; }
   .combobox-list{ left:0; }
 }
+
+/* --- Faldonpedia side panel (spawn click) --- */
+.side-panel{
+  position:fixed; top:0; right:0; height:100%; width:min(460px,94vw);
+  background:#000; border-left:1px solid #444; z-index:30;
+  display:flex; flex-direction:column; box-shadow:-8px 0 24px rgba(0,0,0,.7);
+}
+.side-panel[hidden]{ display:none; }
+.side-panel .panel-head{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:8px 12px; background:#111; border-bottom:1px solid #333; font-size:14px;
+}
+.side-panel .panel-head a{ margin-right:10px; font-size:13px; }
+.side-panel #panel_close{
+  background:#222; color:#00BFFF; border:1px solid #555; border-radius:4px;
+  padding:3px 9px; cursor:pointer;
+}
+.side-panel #panel_close:hover{ border-color:#00BFFF; color:#fff; }
+.side-panel iframe{ flex:1; width:100%; border:0; background:#000; }

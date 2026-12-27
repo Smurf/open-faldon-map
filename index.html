@@ -3,7 +3,7 @@
         
         <meta charset='utf-8'>
         <link rel="stylesheet" href="css/annotorious.min.css">
-        <link rel="stylesheet" href="css/style.css?v=3">
+        <link rel="stylesheet" href="css/style.css?v=4">
         <script src="js/faldon-map.js"></script>
         <script src="js/openseadragon.min.js"></script>
         <script src="js/jquery.js"></script>
@@ -25,6 +25,16 @@
             <span id="selection_status" class="status" role="status"></span>
         </header>
         <a href="faldonpedia.html">Faldonpedia</a>
+        <aside id="faldonpedia_panel" class="side-panel" hidden>
+            <div class="panel-head">
+                <span id="panel_title">Faldonpedia</span>
+                <span>
+                    <a id="panel_open" href="faldonpedia.html" target="_blank" rel="noopener">Open full page</a>
+                    <button id="panel_close" type="button" aria-label="Close panel">&#10005;</button>
+                </span>
+            </div>
+            <iframe id="faldonpedia_frame" title="Faldonpedia" src="about:blank"></iframe>
+        </aside>
         <div id="toolbar-div">
         </div>
         <div id="faldon-map">

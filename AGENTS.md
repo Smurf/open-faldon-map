@@ -100,6 +100,11 @@ Gotchas learned the hard way:
   (0.5, 0.25), **not** image centre (0.5, 0.5) (≈ tile 512,512 in iso).
   OSD sequence that works: `zoomTo(z, point, true)` then
   `panTo(point, true)`.
+- Spawn markers are clickable (`MouseTracker` in `drawSpawns`, same
+  pattern as portals): they open a same-origin `<iframe>` side panel
+  (`#faldonpedia_panel`) loading `faldonpedia.html?embed=1#/monster/<id>`
+  — static, no server code needed; `?embed=1` hides the Faldonpedia
+  header. Panel close via its ✕ button or Escape.
 - Monster selection is a custom combobox (`#monster_search`), not a
   `<select>`: focus/browse button opens the full alphabetical list
   (discoverability), typing filters by name/id substring, and each
