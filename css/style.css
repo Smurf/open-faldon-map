@@ -134,7 +134,7 @@ label {
 /* --- Faldonpedia side panel (spawn click) --- */
 .side-panel{
   position:fixed; top:0; right:0; height:100%; width:min(460px,94vw);
-  background:#000; border-left:1px solid #444; z-index:30;
+  background:#000; border-left:1px solid #444; z-index:1000;
   display:flex; flex-direction:column; box-shadow:-8px 0 24px rgba(0,0,0,.7);
 }
 .side-panel[hidden]{ display:none; }
@@ -149,3 +149,8 @@ label {
 }
 .side-panel #panel_close:hover{ border-color:#00BFFF; color:#fff; }
 .side-panel iframe{ flex:1; width:100%; border:0; background:#000; }
+
+/* Confine OpenSeadragon's overlays (which use very large z-index
+   values internally) to the viewer stacking context, so they stay
+   beneath the toolbar dropdowns and the Faldonpedia side panel. */
+#faldon-map{ position:relative; z-index:0; }
