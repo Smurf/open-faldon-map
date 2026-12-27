@@ -617,15 +617,15 @@ function startViewport() {
         toolbarDiv: "toolbar-div",
         preserveViewport: true,
         tileSources: [
-            'map/huge/1.dzi', 
-            'map/huge/2.dzi',
-            'map/huge/3.dzi',
-            'map/huge/4.dzi',
-            'map/huge/5.dzi',
-            'map/huge/6.dzi',
-            'map/huge/7.dzi', 
-            'map/huge/8.dzi',
-            'map/huge/9.dzi',
+            'static/maps/huge/1.dzi', 
+            'static/maps/huge/2.dzi',
+            'static/maps/huge/3.dzi',
+            'static/maps/huge/4.dzi',
+            'static/maps/huge/5.dzi',
+            'static/maps/huge/6.dzi',
+            'static/maps/huge/7.dzi', 
+            'static/maps/huge/8.dzi',
+            'static/maps/huge/9.dzi',
         ]
     }
 

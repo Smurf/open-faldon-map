@@ -7,4 +7,3 @@ __pycache__
 *.sqlite
 *.db
 objects.dat
-rendered-maps/

@@ -32,13 +32,18 @@ format's authoritative reader:
     equivalent geometry; interpolation differs slightly).
 
 Usage:
-  render_map.py [--faldon-dir ../Faldon] [--out-dir rendered-maps]
-                [--map nm7 ...]
-Defaults: every nm*.map under <faldon-dir>/Maps, PNGs to
-<out-dir>/<mapname>.png.
+  render_map.py [--faldon-dir ../Faldon] [--out-dir static/maps/huge]
+                [--map nm7 ...] [--dzsave]
+Defaults: every nm*.map under <faldon-dir>/Maps, PNGs named
+<mapnumber>.png in the out dir. With --dzsave, each rendered PNG
+is also tiled for OpenSeadragon via:
+  vips dzsave <n>.png <n> --vips-concurrency=16 --overlap 16 --compression 9
+(requires libvips' vips on PATH; produces <n>.dzi + <n>_files/).
 """
 import argparse
+import shutil
 import struct
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -295,7 +300,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--faldon-dir", default="../Faldon",
                     help="game directory containing Maps/ and ArtDir/ (default ../Faldon)")
-    ap.add_argument("--out-dir", default="rendered-maps")
+    ap.add_argument("--out-dir", default="static/maps/huge")
+    ap.add_argument("--dzsave", action="store_true",
+                    help="also tile each PNG for OpenSeadragon with vips dzsave")
     ap.add_argument("--map", action="append", dest="maps",
                     help="map file stem to render (e.g. nm7); default: all in Maps/")
     a = ap.parse_args()
@@ -325,7 +332,20 @@ def main():
         if not p.exists():
             print(f"missing {p}", file=sys.stderr)
             return 2
-        render_map(p, faldon / "ArtDir", Path(a.out_dir) / f"{p.stem}.png")
+        number = p.stem[2:] if p.stem.startswith("nm") else p.stem
+        out_png = Path(a.out_dir) / f"{number}.png"
+        render_map(p, faldon / "ArtDir", out_png)
+        if a.dzsave:
+            vips = shutil.which("vips")
+            if not vips:
+                print("error: --dzsave needs libvips (vips) on PATH", file=sys.stderr)
+                return 2
+            base = out_png.with_suffix("")
+            print(f"dzsave {out_png} -> {base}.dzi", flush=True)
+            subprocess.run([vips, "dzsave", out_png.name, base.name,
+                            "--vips-concurrency=16", "--overlap", "16",
+                            "--compression", "9"],
+                           cwd=out_png.parent, check=True)
     return 0
 
 
