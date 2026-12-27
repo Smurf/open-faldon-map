@@ -5,8 +5,10 @@ Port of the reference renderer in the supplied PC1Edit tool
 (Manager.dll: PC1Manager + MapManager.GenerateMap), which is the
 format's authoritative reader:
 
-  * Maps are read ONLY from <faldon-dir>/Maps/nm*.map (the patched
-    maps), never the 2009 root-level nm*.map files.
+  * Default map set is ONLY <faldon-dir>/Maps/nm*.map (the patched
+    maps 2,4,5,7,8,9). Maps with no patched version (1, 3, 6) are
+    rendered by explicit request only: --map nm1 falls back to the
+    2009 root-level <faldon-dir>/nm1.map, and says so.
   * Tile index: 512x512 tiles, column-major (x*512+y)*8; u32 = first
     object-record offset, u16@4/u16@6 = base icons (id = value &
     0x1FFF, frame = value >> 14). Object records are the 24-byte
@@ -284,7 +286,7 @@ def render_map(map_path, artdir, out_path):
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(out_path)
-    print(f"{map_path.name}: {drawn} sprites drawn, "
+    print(f"{map_path}: {drawn} sprites drawn, "
           f"{cache.missing} missing art files, "
           f"{time.time() - t0:.0f}s -> {out_path} ({out_path.stat().st_size/1e6:.1f} MB)")
 
@@ -303,9 +305,17 @@ def main():
     if not maps_dir.is_dir():
         print(f"no Maps directory at {maps_dir}", file=sys.stderr)
         return 2
+    def resolve(m):
+        stem = m[:-4] if m.endswith(".map") else m
+        for cand in (maps_dir / f"{stem}.map", faldon / f"{stem}.map"):
+            if cand.exists():
+                if cand.parent != maps_dir:
+                    print(f"note: {stem} has no patched Maps/ version, using {cand}")
+                return cand
+        return maps_dir / f"{stem}.map"
+
     if a.maps:
-        paths = [maps_dir / f"{m if m.endswith('.map') else m + '.map'}"
-                 for m in a.maps]
+        paths = [resolve(m) for m in a.maps]
     else:
         paths = sorted(maps_dir.glob("nm*.map"))
     if not paths:

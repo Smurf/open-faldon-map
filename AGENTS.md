@@ -142,7 +142,7 @@ Gotchas learned the hard way:
 ## Rendering full-resolution maps (`utils/render_map.py`)
 
 `python3 utils/render_map.py [--map nm7 ...]` renders every patched
-map in `../Faldon/Maps/` (only there — never the 2009 root maps) to
+map in `../Faldon/Maps/` to
 `rendered-maps/nm<N>.png` at 16384x8192, porting the reference
 `Manager.dll` renderer (PC1Manager/MapManager from the supplied
 PC1Edit): PC1 u16-command sprites with the generated colour
@@ -151,7 +151,15 @@ layer draw order, tile step sx=16/sy=8 (diamond 32x16). **The
 viewer's iso step is likewise 16x8** (`tileHeight = 8` in
 `js/faldon-map.js`); it was 4 (half-height) until 2026-12-27 —
 spawn/portal markers plotted at half their correct Y before that.
-Rendered PNGs are gitignored outputs, not committed.
+Rendered PNGs are gitignored outputs, not committed. Maps with no
+patched version (1, 3, 6) render only on explicit `--map nm1`
+etc., falling back to the 2009 root file (with a printed note).
+Note `rendered-maps/nm1.png` vs the stitched `map/huge/1.png`:
+overall layout and most crops match closely, but lava extent and
+some props (torches/barrels) differ in cave regions — the
+stitched image was made from a different nm1 version than the
+2009 root file (verified at tile level: where the old image
+shows lava, the root file's tile header says dark floor).
 
 ## Warps and spawns (map data)
 
