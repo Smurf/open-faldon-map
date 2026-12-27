@@ -16,6 +16,50 @@ var osConfig, anno, viewer, db = {};
 var selectedMob;
 var currentMap = "7";
 var ALL_SPAWNS = -1;
+
+// Iso-project a tile to viewport coords (same math as drawSpawns),
+// plus the pixel coords used for distance-to-center comparisons.
+function tileToViewport(x, y) {
+    var sx = (x - y) * tileWidth + mapWidth / 2;
+    var sy = (x + y) * tileHeight;
+    return { vx: sx / mapWidth, vy: sy / mapHeight, sx: sx, sy: sy };
+}
+
+// Spawn of monsterId on mapNr closest (in map-image pixels) to the
+// center of the map, or null if the monster has no spawn there.
+// The center is the projected middle tile (256,256) -- viewport
+// (0.5, 0.25) -- not the image center (0.5, 0.5), which in this
+// iso projection is the bottom corner tile (512,512).
+function findClosestSpawnToCenter(mapNr, monsterId) {
+    var center = tileToViewport(256, 256);
+    var best = null;
+    for (var i = 0; i < spawnData.length; i++) {
+        var spawn = spawnData[i];
+        if (spawn.map != mapNr || spawn.monster != monsterId) continue;
+        var p = tileToViewport(parseInt(spawn.x), parseInt(spawn.y));
+        var dx = p.sx - center.sx, dy = p.sy - center.sy;
+        var dist = dx * dx + dy * dy;
+        if (!best || dist < best.dist) {
+            best = { spawn: spawn, vx: p.vx, vy: p.vy, dist: dist };
+        }
+    }
+    return best;
+}
+
+// Center the viewport on that spawn, zooming to at least 2x the
+// home (fit-to-page) zoom if currently zoomed out further than that.
+function centerOnClosestSpawn(mapNr, monsterId) {
+    if (!monsterId || monsterId == ALL_SPAWNS) return false;
+    var best = findClosestSpawnToCenter(mapNr, monsterId);
+    if (!best || !viewer || !viewer.viewport) return false;
+    var vp = viewer.viewport;
+    var point = new OpenSeadragon.Point(best.vx, best.vy);
+    var homeZoom = vp.getHomeZoom ? vp.getHomeZoom() : 1;
+    var targetZoom = Math.max(vp.getZoom ? vp.getZoom() : homeZoom, homeZoom * 2);
+    vp.zoomTo(targetZoom, point, true);
+    vp.panTo(point, true);
+    return true;
+}
 function selectMonster(monsterId) {
     selectedMob = monsterId;
 
@@ -66,6 +110,9 @@ function selectMonster(monsterId) {
         }else{
            selectMap(currentMap);
         }
+        // Move the viewport to this monster's spawn nearest the
+        // center of the map that just loaded.
+        centerOnClosestSpawn(currentMap, selectedMob);
     } else {
 
         for (var i = 1; i <= 9; i++) {
