@@ -80,3 +80,51 @@ label {
 .spawn-pointer:hover .tooltip {
   visibility: visible;
 }
+
+/* --- toolbar / monster combobox / map pills --- */
+.toolbar{
+  display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+  padding:10px 14px; background:#111; border-bottom:1px solid #333;
+  position:sticky; top:0; z-index:10;
+}
+.toolbar label{ font-size:14px; }
+.combobox{ position:relative; display:flex; align-items:center; gap:6px; }
+.combobox input{
+  background:#000; color:#ddd; border:1px solid #555; border-radius:4px;
+  padding:6px 9px; min-width:240px; font-size:15px;
+}
+.combobox input:focus{ outline:2px solid #00BFFF; outline-offset:0; border-color:#00BFFF; }
+.combobox button{
+  background:#222; color:#00BFFF; border:1px solid #555; border-radius:4px;
+  padding:5px 9px; cursor:pointer; font-size:13px;
+}
+.combobox button:hover{ border-color:#00BFFF; }
+.combobox-list{
+  position:absolute; top:100%; left:52px; margin:4px 0 0; padding:4px 0;
+  list-style:none; background:#111; border:1px solid #555; border-radius:6px;
+  max-height:340px; overflow-y:auto; min-width:300px; max-width:420px; z-index:20;
+  box-shadow:0 8px 24px rgba(0,0,0,.7);
+}
+.combobox-list li{
+  padding:5px 12px; cursor:pointer; color:#ddd; font-size:14px; white-space:nowrap;
+}
+.combobox-list li .meta{ color:#777; font-size:12px; margin-left:8px; }
+.combobox-list li.active, .combobox-list li:hover{ background:#00BFFF; color:#000; }
+.combobox-list li.active .meta, .combobox-list li:hover .meta{ color:#333; }
+.combobox-list li.selected{ font-weight:bold; }
+.map-pills{ display:flex; gap:4px; align-items:center; }
+.map-pills .pill-label{ color:#999; font-size:14px; margin-right:2px; }
+.map-pill{
+  background:#222; color:#ccc; border:1px solid #555; border-radius:999px;
+  padding:4px 11px; cursor:pointer; font-size:14px;
+}
+.map-pill:hover{ border-color:#00BFFF; color:#fff; }
+.map-pill.active{ background:#00BFFF; color:#000; font-weight:bold; border-color:#00BFFF; }
+.map-pill.has-mob::after{ content:" *"; }
+.map-pill.active.has-mob::after{ content:" *"; }
+.switch{ display:flex; align-items:center; gap:6px; cursor:pointer; font-size:14px; }
+.status{ color:#999; font-size:14px; }
+@media (max-width:760px){
+  .combobox input{ min-width:150px; }
+  .combobox-list{ left:0; }
+}

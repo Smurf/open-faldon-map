@@ -10,17 +10,20 @@
         <script src="js/openseadragon-annotorious.min.js"></script>
     </head>
     <body>
-        <form name="monster_form">
-            <label for="monster_select">Monster:</label>
-            <select name="monster_select" id="monster_select">
-                <option value="0">-NONE-</option>
-            </select>
-            <label for="map_select">Map:</label>
-            <select name="map_select" id="map_select">
-            </select>
-            <label for="show_portals" class="show_portals">Show Portals:</label>
-            <input type="checkbox" id="show_portals" name="show_portals" value="show_portals">
-        </form>
+        <header class="toolbar">
+            <div class="combobox" id="monster_combobox">
+                <label for="monster_search">Monster</label>
+                <input id="monster_search" type="text" role="combobox"
+                       aria-expanded="false" aria-controls="monster_list"
+                       aria-autocomplete="list" autocomplete="off"
+                       placeholder="Search monsters...">
+                <button id="monster_browse" type="button" title="Browse all monsters" aria-label="Browse all monsters">&#9660;</button>
+                <ul id="monster_list" class="combobox-list" role="listbox" hidden></ul>
+            </div>
+            <div class="map-pills" id="map_pills" role="group" aria-label="Map"></div>
+            <label class="switch"><input type="checkbox" id="show_portals"> Show portals</label>
+            <span id="selection_status" class="status" role="status"></span>
+        </header>
         <a href="faldonpedia.html">Faldonpedia</a>
         <div id="toolbar-div">
         </div>

@@ -1,6 +1,8 @@
 var spawnData = new Array();
 var monsterData = new Array();
 var monsterById = {};
+var spawnCountByMonster = {};
+var spawnMapsByMonster = {};
 var portalData = new Array();
 
 var mapWidth = 16384;
@@ -60,67 +62,66 @@ function centerOnClosestSpawn(mapNr, monsterId) {
     vp.panTo(point, true);
     return true;
 }
+function mapsWithMonster(monsterId) {
+    var maps = [];
+    for (var i = 0; i < spawnData.length; i++) {
+        var spawn = spawnData[i];
+        if (spawn.monster == monsterId && !maps.includes(spawn.map)) {
+            maps.push(spawn.map);
+        }
+    }
+    return maps;
+}
+
+function renderMapPills() {
+    var holder = document.getElementById("map_pills");
+    if (!holder) return;
+    var mapsWithMob = selectedMob > 0 ? mapsWithMonster(selectedMob) : [];
+    var html = '<span class="pill-label">Map</span>';
+    for (var i = 1; i <= 9; i++) {
+        var cls = "map-pill";
+        if (String(currentMap) === String(i)) cls += " active";
+        if (mapsWithMob.includes(String(i))) cls += " has-mob";
+        html += `<button type="button" class="${cls}" data-map="${i}" aria-pressed="${String(currentMap) === String(i)}">Map ${i}</button>`;
+    }
+    holder.innerHTML = html;
+}
+
+function setSelectionStatus() {
+    var el = document.getElementById("selection_status");
+    if (!el) return;
+    var selectedId = parseInt(selectedMob, 10);
+    if (!selectedId) {
+        el.textContent = "No monster selected";
+    } else if (selectedId < 0) {
+        el.textContent = "Showing all spawns";
+    } else {
+        var info = monsterById[selectedMob];
+        var name = info ? info.name : "Monster #" + selectedMob;
+        var count = spawnCountByMonster[selectedMob] || 0;
+        el.textContent = name + " - " + count + (count === 1 ? " spawn" : " spawns") + " - map " + currentMap;
+    }
+    renderMapPills();
+}
+
 function selectMonster(monsterId) {
     selectedMob = monsterId;
 
-    var mapsWithMob = new Array();
-
-    for (var i = 0; i < spawnData.length; i++) {
-        var spawn = spawnData[i];
-        if (spawn.monster == monsterId) {
-            var inlist = false;
-            for (var m = 0; m < mapsWithMob.length; m++) {
-                if (mapsWithMob[m] == spawn.map) {
-                    inlist = true;
-                    break;
-                }
-            }
-
-            if (!inlist) {
-                mapsWithMob.push(spawn.map);
-            }
-        }
-    }
+    var mapsWithMob = mapsWithMonster(monsterId);
     clearSpawns();
-    drawSpawns(currentMap, selectedMob);
-    var sel = document.monster_form.map_select;
-    sel.options.length = 0;
 
     if (selectedMob > 0) {
-        
-        for (var i = 1; i <= 9; i++) {
-            var currentOption = sel.options.length;
-            console.log(mapsWithMob);
-            console.log(mapsWithMob.includes(""+i));
-            var foundFirst = true; //ugly af hack
-            if(mapsWithMob.includes(""+i)){
-                sel.options[currentOption] = new Option("*Map " + i+"*", i, false, false);
-                if(foundFirst && !mapsWithMob.includes(currentMap)){
-                    //$("#map_select").val(currentOption+1).change();
-                    selectMap(currentMap);
-                }
-                foundFirst = false;
-            }else{
-                sel.options[currentOption] = new Option("Map " + i, i, false, false);
-            }
-        }
-        if (!mapsWithMob.includes(currentMap)) {
+        if (!mapsWithMob.includes(String(currentMap)) && mapsWithMob.length) {
             currentMap = mapsWithMob[0];
-            selectMap(currentMap);
-        }else{
-           selectMap(currentMap);
         }
+        selectMap(currentMap);
         // Move the viewport to this monster's spawn nearest the
         // center of the map that just loaded.
         centerOnClosestSpawn(currentMap, selectedMob);
     } else {
-
-        for (var i = 1; i <= 9; i++) {
-            var currentOption = sel.options.length;
-            sel.options[currentOption] = new Option("Map " + i, i, false, false);
-        }
         selectMap(currentMap);
     }
+    setSelectionStatus();
 }
 
 function toTitleCase(tomod) {
@@ -145,21 +146,170 @@ function loadMonsters() {
             monsterById[monster.id] = monster;
         }
         
-        //Sort and draw the monster selection separately
-        var sel = document.monster_form.monster_select;
-        sel.options.length = 0;
-        sel.options[0] = new Option("-NONE-", 0);
-        sel.options[1] = new Option("-ALL-", -1);
-        monsterDisplay = [...monsterData]
-        monsterDisplay.shift() //Remove -NONE- at beginning
-        monsterDisplay.sort((a, b) => ((a.name > b.name) ? 1 : (a.name < b.name) ? -1 : 0));
-        for (var i = 0; i < monsterDisplay.length; i++) {
-            var monster = monsterDisplay[i];
-
-            sel.options[sel.options.length] = new Option(monster.name, monster.id, false, false);
-        }
+        refreshMonsterCombobox();
     });
 }
+function buildSpawnIndex() {
+    spawnCountByMonster = {};
+    spawnMapsByMonster = {};
+    for (var i = 0; i < spawnData.length; i++) {
+        var spawn = spawnData[i];
+        if (!spawn.monster) continue;
+        spawnCountByMonster[spawn.monster] = (spawnCountByMonster[spawn.monster] || 0) + 1;
+        var maps = spawnMapsByMonster[spawn.monster] || (spawnMapsByMonster[spawn.monster] = []);
+        if (!maps.includes(spawn.map)) maps.push(spawn.map);
+    }
+}
+
+function monsterLabel(id) {
+    if (String(id) === "0") return "-NONE-";
+    if (String(id) === "-1") return "-ALL-";
+    var info = monsterById[id];
+    return info ? info.name : "Monster #" + id;
+}
+
+// -NONE- / -ALL- first, then every monster (alphabetical), filtered
+// by the query (name substring, or id prefix for numeric queries).
+// Each monster carries its spawn count / maps as a hint so the full
+// list stays discoverable while typing.
+function escHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+}
+
+function monsterOptionsFor(query) {
+    var q = (query || "").trim().toLowerCase();
+    var options = [];
+    if (!q || "-none-".includes(q)) options.push({ id: "0", label: "-NONE-", meta: "" });
+    if (!q || "-all-".includes(q)) options.push({ id: "-1", label: "-ALL-", meta: "every spawn" });
+    var sorted = monsterData.filter(m => String(m.id) !== "0")
+                            .slice().sort((a, b) => a.name.localeCompare(b.name));
+    for (var i = 0; i < sorted.length; i++) {
+        var m = sorted[i];
+        if (q && !m.name.toLowerCase().includes(q) && !String(m.id).startsWith(q)) continue;
+        var count = spawnCountByMonster[m.id] || 0;
+        var maps = (spawnMapsByMonster[m.id] || []).slice().sort();
+        var meta = count ? count + (count === 1 ? " spawn" : " spawns") +
+                   (maps.length ? " \u00b7 maps " + maps.join(",") : "") : "no spawns";
+        options.push({ id: String(m.id), label: m.name, meta: meta });
+    }
+    return options;
+}
+
+var comboboxOptions = [];
+var comboboxActive = -1;
+
+function renderMonsterOptions(query, activeIndex) {
+    var list = document.getElementById("monster_list");
+    if (!list) return;
+    comboboxOptions = monsterOptionsFor(query);
+    comboboxActive = activeIndex == null ? -1 :
+        Math.max(0, Math.min(activeIndex, comboboxOptions.length - 1));
+    list.innerHTML = comboboxOptions.map((o, i) =>
+        `<li role="option" data-id="${o.id}" class="${i === comboboxActive ? "active" : ""}${String(o.id) === String(selectedMob) ? " selected" : ""}" aria-selected="${i === comboboxActive}">` +
+        `${escHtml(o.label)}<span class="meta">${escHtml(o.meta)}</span></li>`).join("") ||
+        '<li class="meta">No matches</li>';
+}
+
+function refreshMonsterCombobox() {
+    var list = document.getElementById("monster_list");
+    if (list && !list.hidden) {
+        var input = document.getElementById("monster_search");
+        renderMonsterOptions(input ? input.value : "");
+    }
+}
+
+function openMonsterList() {
+    var list = document.getElementById("monster_list");
+    var input = document.getElementById("monster_search");
+    if (!list) return;
+    // Opening via focus/browse shows the full list for discovery,
+    // unless the input holds a typed filter that isn't just the
+    // currently selected monster's label.
+    var query = "";
+    if (input && input.value && input.value !== monsterLabel(selectedMob)) {
+        query = input.value;
+    }
+    renderMonsterOptions(query);
+    list.hidden = false;
+    if (input) input.setAttribute("aria-expanded", "true");
+}
+
+function closeMonsterList() {
+    var list = document.getElementById("monster_list");
+    if (list) list.hidden = true;
+    var input = document.getElementById("monster_search");
+    if (input) input.setAttribute("aria-expanded", "false");
+    comboboxActive = -1;
+}
+
+function selectFromCombobox(id) {
+    var input = document.getElementById("monster_search");
+    if (input) input.value = monsterLabel(id);
+    closeMonsterList();
+    clearPortals();
+    selectMonster(id);
+    drawPortals(currentMap);
+    if (input) input.focus();
+}
+
+function initMonsterCombobox() {
+    var input = document.getElementById("monster_search");
+    var list = document.getElementById("monster_list");
+    var browse = document.getElementById("monster_browse");
+    if (!input || !list) return;
+
+    input.addEventListener("focus", openMonsterList);
+    input.addEventListener("click", function () {
+        if (list.hidden) openMonsterList();
+    });
+    input.addEventListener("input", function () {
+        renderMonsterOptions(input.value);
+        list.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+    });
+    input.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            if (list.hidden) { openMonsterList(); return; }
+            var delta = e.key === "ArrowDown" ? 1 : -1;
+            var next = comboboxActive < 0 ? 0 : comboboxActive + delta;
+            renderMonsterOptions(input.value, next);
+        } else if (e.key === "Enter") {
+            e.preventDefault();
+            if (!list.hidden && comboboxActive >= 0 && comboboxOptions[comboboxActive]) {
+                selectFromCombobox(comboboxOptions[comboboxActive].id);
+            } else if (comboboxOptions.length === 1) {
+                selectFromCombobox(comboboxOptions[0].id);
+            }
+        } else if (e.key === "Escape") {
+            input.value = monsterLabel(selectedMob || 0);
+            closeMonsterList();
+            input.blur();
+        }
+    });
+    if (browse) browse.addEventListener("click", function () {
+        if (list.hidden) { openMonsterList(); input.focus(); }
+        else closeMonsterList();
+    });
+    list.addEventListener("click", function (e) {
+        var li = e.target && e.target.closest ? e.target.closest("[data-id]") : null;
+        if (li) selectFromCombobox(li.dataset.id);
+    });
+    document.addEventListener("click", function (e) {
+        var box = document.getElementById("monster_combobox");
+        if (box && !box.contains(e.target)) closeMonsterList();
+    });
+
+    var pills = document.getElementById("map_pills");
+    if (pills) pills.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest("[data-map]") : null;
+        if (btn) selectMap(btn.dataset.map);
+    });
+    renderMapPills();
+}
+
 function parsePortals(data, source) {
         var lines = data.split(/\r?\n/);
         // Strip headers of first line
@@ -243,6 +393,8 @@ function loadSpawns() {
             // here races and can blank every name to "No name...".
             spawnData.push(spawn);
         }
+        buildSpawnIndex();
+        refreshMonsterCombobox();
     });
 
     //spawnData.sort((a, b) => ((a.y > b.y) ? 1 : (a.y < b.y) ? -1 : 0));
@@ -424,14 +576,13 @@ function startViewport() {
 
 
 function portalToMap(mapNum){
-    //viewer.gotoPage is done in event handler
-    $("#map_select").val(mapNum).change();
+    selectMap(mapNum);
     drawSpawns(mapNum, selectedMob);
     drawPortals(mapNum);
 }
 function selectMap(mapNum) {
     currentMap = mapNum;
-    $("#map_select").val(mapNum);
+    renderMapPills();
     viewer.goToPage(mapNum - 1);
     drawSpawns(currentMap, selectedMob);
     drawPortals(currentMap);
@@ -446,19 +597,11 @@ function startApp() {
     selectMap(currentMap);
 
 
-    $("#monster_select").change(function(evt) {
-        selectMonster(this.value);
-        clearPortals();
-        drawPortals($("#map_select").val());
-    });
-
-    $("#map_select").change(function(evt) {
-        selectMap(this.value);
-    });
+    initMonsterCombobox();
 
     $("#show_portals").change(function(evt) {
         if(this.checked){
-            drawPortals($("#map_select").val());
+            drawPortals(currentMap);
         }else{
             clearPortals();
         }

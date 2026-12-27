@@ -100,10 +100,15 @@ Gotchas learned the hard way:
   (0.5, 0.25), **not** image centre (0.5, 0.5) (≈ tile 512,512 in iso).
   OSD sequence that works: `zoomTo(z, point, true)` then
   `panTo(point, true)`.
-- `selectMonster`'s map-choice code is historically tangled (it calls
-  `selectMap` repeatedly). The final `selectMap(currentMap)` before
-  centering is the one that matters; don't "simplify" casually
-  without a browser test.
+- Monster selection is a custom combobox (`#monster_search`), not a
+  `<select>`: focus/browse button opens the full alphabetical list
+  (discoverability), typing filters by name/id substring, and each
+  option shows its spawn count/maps from `spawnCountByMonster`
+  (built in `loadSpawns`). Keyboard: arrows + Enter + Esc. Map
+  choice is pill buttons (`#map_pills`, rendered by
+  `renderMapPills()`): `*` marks maps containing the selected
+  monster. There is no `monster_form`/`<select>` anymore — grep for
+  `monster_select`/`map_select` before assuming old wiring.
 
 ## Warps and spawns (map data)
 
