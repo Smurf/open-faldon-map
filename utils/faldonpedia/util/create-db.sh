@@ -1,6 +1,7 @@
 #! /bin/bash
 #
-rm db/faldon-data.sqlite
-sqlite3 db/faldon-data.sqlite "VACUUM;"
+rm -f db/faldon-data.sqlite
 python3 objects-scraper.py
-python3 drops-scraper.py
+python3 monsters-scraper.py
+python3 util/generate-datatables.py
+python3 util/generate-faldonpedia.py

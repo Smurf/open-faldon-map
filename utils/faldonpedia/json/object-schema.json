@@ -2,12 +2,12 @@
     "item": {
         "name": {
             "address": "0x00",
-            "length": "0x18",
+            "length": "0x19",
             "format": "utf-8"
         },
         "plural_name": {
             "address": "0x19",
-            "length": "0x18",
+            "length": "0x19",
             "format": "utf-8"
         },
         "weight": {
@@ -24,7 +24,7 @@
     "equipable":{        
         "unique" :{
             "address": "0x64",
-            "length": "0x04",
+            "length": "0x02",
             "format": "uint8"
         },
         "block" :{

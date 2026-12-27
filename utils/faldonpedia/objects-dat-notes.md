@@ -133,3 +133,40 @@ Additional weapon attributes are 00/01 values.
 
 - 0x32 - weight
     - Used by telekinesis. 
+
+## Confirmed by re-running the scraper (2026, against `data/objects.dat`)
+
+* Record size 499 bytes; repo `data/objects.dat` is 226,546 bytes =
+  454 records, byte-identical to the legacy `../Faldon/objects.dat`.
+  `chunkify()` now refuses a size that is not a multiple of 499
+  instead of silently dropping a trailing partial record.
+* Name fields are **25 bytes** (`0x00-0x18`, `0x19-0x31` inclusive):
+  record 436 `large rejuvenation potion` needs the 25th byte, and
+  record 433's plural `chicken & moonflower pies` fits exactly.
+  The old schema length `0x18` truncated both; fixed to `0x19`.
+* Requirements/block are **little-endian unsigned** u16 (parser
+  re-encodes through big-endian bytes; it previously read them signed,
+  which would corrupt values >= 0x8000 — none occur in this file:
+  block max 100, requirements max 600).
+* Stat mods use offset-127 encoding (raw 127 == 0 in ~93% of records;
+  parser's `int8` is `raw - 127`, not a signed byte). Resistances
+  are signed bytes. `unique` is the byte pair `FF FF` at 0x64 (or
+  `00 00`); `lost_artifact` is byte 0xAD == 1 (43 records).
+* Name decoding title-cases and strips apostrophes
+  (`Loki's guardian` -> `Lokis Guardian`) — existing behaviour,
+  kept; it is also what the old drops matching was written against.
+* Rebuild is now idempotent (item tables cleared first) and
+  `util/create-db.sh` no longer calls the removed `drops-scraper.py`.
+  Verify any rebuild with `util/verify-objects.py`, which re-parses
+  `objects.dat` independently (struct, schema-driven) and compares
+  every DB field.
+
+> **Committed DB discrepancy:** `db/faldon-data.sqlite` as committed
+> contains 682 items / 179 weapons — it was built from the
+> server-downloaded `objects.dat` (`util/pull-objects-dat.sh`), not
+> from the repo's 454-record `data/objects.dat`, and its
+> `monsters`/`monster_drops` tables came from the removed
+> `drops.txt` pipeline. It was deliberately **not** rebuilt in this
+> change; do that once the `monsters.dat` scraper replaces the old
+> drops pipeline. Sanity counts from `data/objects.dat`: 454 items,
+> 87 with item_type 1 (weapons).

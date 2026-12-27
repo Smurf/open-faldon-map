@@ -1,0 +1,162 @@
+body{
+	background-color:black;
+	color:#ddd;
+}
+
+a {
+  color: #00BFFF;
+}
+
+a:hover {
+  color: white;
+}
+label {
+  color: white;
+}
+.show_portals {
+  color: white;
+}
+.spawn-pointer{
+  position: relative;
+	left:-8;
+	top:-16;
+	width: 16;
+  height: 16;
+  z-index: 2;
+}
+.spawn-pointer > img{
+  position: aboslute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.portal-pointer{
+  position: absolute;
+	left:-12;
+	top:-24;
+	width: 64;
+  height: 85;
+}
+.portal-pointer > img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tooltip {
+  width: 90px;
+  background-color: grey;
+  font-size: smaller;
+  color: #fff;
+  text-align: center;
+  border-radius: 6px;
+  position: absolute;
+  z-index: 3;
+  bottom: 125%;
+  left: 50%;
+  margin-left: -45px;
+  visibility: hidden;  
+  cursor: default;
+}
+
+.mob-image{
+  max-height:50px;
+  aspect-ratio: auto;
+}
+
+.tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #000 transparent transparent transparent;
+}
+
+.portal-pointer:hover .tooltip {
+  visibility: visible;
+}
+.spawn-pointer:hover .tooltip {
+  visibility: visible;
+}
+
+/* --- toolbar / monster combobox / map pills --- */
+.toolbar{
+  display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+  padding:10px 14px; background:#111; border-bottom:1px solid #333;
+  position:sticky; top:0; z-index:10;
+}
+.toolbar label{ font-size:14px; }
+.brand-btn{
+  background:#00BFFF; color:#000 !important; font-weight:bold; font-size:15px;
+  padding:7px 16px; border-radius:999px; text-decoration:none; white-space:nowrap;
+  box-shadow:0 2px 8px rgba(0,191,255,.35);
+}
+.brand-btn:hover{ background:#fff; color:#000 !important; text-decoration:none; }
+.combobox{ position:relative; display:flex; align-items:center; gap:6px; }
+.combobox input{
+  background:#000; color:#ddd; border:1px solid #555; border-radius:4px;
+  padding:6px 9px; min-width:240px; font-size:15px;
+}
+.combobox input:focus{ outline:2px solid #00BFFF; outline-offset:0; border-color:#00BFFF; }
+.combobox button{
+  background:#222; color:#00BFFF; border:1px solid #555; border-radius:4px;
+  padding:5px 9px; cursor:pointer; font-size:13px;
+}
+.combobox button:hover{ border-color:#00BFFF; }
+.combobox-list{
+  position:absolute; top:100%; left:0; margin:4px 0 0; padding:4px 0;
+  list-style:none; background:#111; border:1px solid #555; border-radius:6px;
+  max-height:340px; overflow-y:auto; min-width:300px; max-width:420px; z-index:20;
+  box-shadow:0 8px 24px rgba(0,0,0,.7);
+}
+.combobox-list li{
+  padding:5px 12px; cursor:pointer; color:#eee; font-size:14px; white-space:nowrap;
+}
+.combobox-list li .meta{ color:#aaa; font-size:12px; margin-left:8px; }
+.combobox-list li.active, .combobox-list li:hover{ background:#00BFFF; color:#000; }
+.combobox-list li.active .meta, .combobox-list li:hover .meta{ color:#222; }
+.combobox-list li.selected{ font-weight:bold; background:#14313f; }
+.map-pills{ display:flex; gap:4px; align-items:center; }
+.map-pill{
+  background:#222; color:#ccc; border:1px solid #555; border-radius:999px;
+  padding:4px 11px; cursor:pointer; font-size:14px;
+}
+.map-pill:hover{ border-color:#00BFFF; color:#fff; }
+.map-pill.active{ background:#00BFFF; color:#000; font-weight:bold; border-color:#00BFFF; }
+.map-pill.has-mob{ border:2px solid #2ecc71; color:#bfe9ff; background:#0d2f3f; font-weight:bold; }
+.map-pill.active.has-mob{ background:#00BFFF; color:#000; border:2px solid #2ecc71; }
+.combobox input::placeholder{ color:#888; }
+.switch{ display:flex; align-items:center; gap:6px; cursor:pointer; font-size:14px; }
+.status{ color:#999; font-size:14px; }
+@media (max-width:760px){
+  .combobox input{ min-width:150px; }
+  .combobox-list{ left:0; }
+}
+
+/* --- Faldonpedia side panel (spawn click) --- */
+.side-panel{
+  position:fixed; top:0; right:0; height:100%; width:min(460px,94vw);
+  background:#000; border-left:1px solid #444; z-index:1000;
+  display:flex; flex-direction:column; box-shadow:-8px 0 24px rgba(0,0,0,.7);
+}
+.side-panel[hidden]{ display:none; }
+.side-panel .panel-head{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:8px 12px; background:#111; border-bottom:1px solid #333; font-size:14px;
+}
+.side-panel .panel-head a{ margin-right:10px; font-size:13px; }
+.side-panel .follow-switch{ font-size:13px; color:#ccc; margin-right:12px; cursor:pointer; white-space:nowrap; }
+.side-panel #panel_close{
+  background:#222; color:#00BFFF; border:1px solid #555; border-radius:4px;
+  padding:3px 9px; cursor:pointer;
+}
+.side-panel #panel_close:hover{ border-color:#00BFFF; color:#fff; }
+.side-panel iframe{ flex:1; width:100%; border:0; background:#000; }
+
+/* Confine OpenSeadragon's overlays (which use very large z-index
+   values internally) to the viewer stacking context, so they stay
+   beneath the toolbar dropdowns and the Faldonpedia side panel. */
+#faldon-map{ position:relative; z-index:0; background:transparent; }

@@ -1,0 +1,49 @@
+<html>
+    <head>
+        
+        <meta charset='utf-8'>
+        <link rel="stylesheet" href="css/annotorious.min.css">
+        <link rel="stylesheet" href="css/style.css?v=9">
+        <script src="js/faldon-map.js?v=6"></script>
+        <script src="js/openseadragon.min.js"></script>
+        <script src="js/jquery.js"></script>
+        <script src="js/openseadragon-annotorious.min.js"></script>
+    </head>
+    <body>
+        <header class="toolbar">
+            <a class="brand-btn" href="faldonpedia.html" title="Open the full Faldonpedia">&#128214; Faldonpedia</a>
+            <div class="combobox" id="monster_combobox">
+                <input id="monster_search" type="text" role="combobox" aria-label="Monster"
+                       aria-expanded="false" aria-controls="monster_list"
+                       aria-autocomplete="list" autocomplete="off"
+                       placeholder="Search monsters...">
+                <button id="monster_browse" type="button" title="Browse all monsters" aria-label="Browse all monsters">&#9660;</button>
+                <ul id="monster_list" class="combobox-list" role="listbox" hidden></ul>
+            </div>
+            <div class="map-pills" id="map_pills" role="group" aria-label="Map"></div>
+            <label class="switch"><input type="checkbox" id="show_portals"> Show portals</label>
+            <span id="selection_status" class="status" role="status"></span>
+        </header>
+        <aside id="faldonpedia_panel" class="side-panel" hidden>
+            <div class="panel-head">
+                <span id="panel_title">Faldonpedia</span>
+                <span>
+                    <label class="follow-switch" title="When on, navigating the panel to a monster also selects it on the map"><input type="checkbox" id="follow_spawns" checked> Follow spawns</label>
+                    <a id="panel_open" href="faldonpedia.html" target="_blank" rel="noopener">Open full page</a>
+                    <button id="panel_close" type="button" aria-label="Close panel">&#10005;</button>
+                </span>
+            </div>
+            <iframe id="faldonpedia_frame" title="Faldonpedia" src="about:blank"></iframe>
+        </aside>
+        <div id="toolbar-div">
+        </div>
+        <div id="faldon-map">
+        <script type="text/javascript">
+           
+        </script>
+        <noscript>
+            <p>OpenSeadragon is not available unless JavaScript is enabled.</p>
+        </noscript>
+    </div>
+    </body>
+</html>

@@ -1,0 +1,117 @@
+{
+    "monster": {
+        "name": {
+            "address": "0x00",
+            "length": "0x0E",
+            "format": "utf-8"
+        },
+        "hit_points": {
+            "address": "0x0E",
+            "length": "0x04",
+            "format": "uint32"
+        },
+        "mana_points": {
+            "address": "0x10A",
+            "length": "0x02",
+            "format": "uint16"
+        },
+        "taming_min": {
+            "address": "0x110",
+            "length": "0x01",
+            "format": "uint8"
+        },
+        "field_0x111": {
+            "address": "0x111",
+            "length": "0x01",
+            "format": "uint8"
+        },
+        "drop_items": {
+            "address": "0x113",
+            "length": "0x28",
+            "format": "uint16_array"
+        },
+        "drop_amounts": {
+            "address": "0x13B",
+            "length": "0x50",
+            "format": "uint32_array"
+        },
+        "drop_chances": {
+            "address": "0x18B",
+            "length": "0x28",
+            "format": "int16_array"
+        },
+        "variant_names": {
+            "address": "0x1B6",
+            "length": "0x64",
+            "item_length": "0x14",
+            "format": "utf8_array"
+        },
+        "resistances": {
+            "lightning": {
+                "address": "0x223",
+                "length": "0x01",
+                "format": "int8"
+            },
+            "fire": {
+                "address": "0x224",
+                "length": "0x01",
+                "format": "int8"
+            },
+            "magic": {
+                "address": "0x225",
+                "length": "0x01",
+                "format": "int8"
+            },
+            "poison": {
+                "address": "0x226",
+                "length": "0x01",
+                "format": "int8"
+            },
+            "holy": {
+                "address": "0x227",
+                "length": "0x01",
+                "format": "int8"
+            },
+            "cold": {
+                "address": "0x228",
+                "length": "0x01",
+                "format": "int8"
+            }
+        },
+        "exp": {
+            "address": "0x22D",
+            "length": "0x04",
+            "format": "uint32"
+        },
+        "field_0x231": {
+            "address": "0x231",
+            "length": "0x01",
+            "format": "uint8"
+        },
+        "field_0x234": {
+            "address": "0x234",
+            "length": "0x01",
+            "format": "uint8"
+        },
+        "field_0x236": {
+            "address": "0x236",
+            "length": "0x01",
+            "format": "uint8"
+        },
+        "field_0x238": {
+            "address": "0x238",
+            "length": "0x01",
+            "format": "uint8"
+        },
+        "description": {
+            "address": "0x239",
+            "length": "0xC8",
+            "format": "utf-8"
+        },
+        "lore_min": {
+            "address": "0x301",
+            "length": "0x02",
+            "format": "uint16"
+        }
+    }
+}
