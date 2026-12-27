@@ -11,7 +11,7 @@ var app;
 // Tile aspect ratio = 1:4
 // tile height = (mapheight/512)/2
 // tileWidth = (mapWidth/512)/2
-var tileHeight = 8; // iso tile step: sx step 16, sy step 8 (diamond 32x16 fills 16384x8192)
+var tileHeight = 4; // Y is halved relative to the renderer's sy step 8 (owner-verified alignment in browser)
 var tileWidth = 16;
 
 var osConfig, anno, viewer, db = {};
