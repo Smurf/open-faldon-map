@@ -18,6 +18,7 @@ def parse(rec):
     u32 = lambda o: struct.unpack_from("<I", rec, o)[0]
     u16 = lambda o: struct.unpack_from("<H", rec, o)[0]
     i8 = lambda o: struct.unpack_from("<b", rec, o)[0]
+    i16 = lambda o: struct.unpack_from("<h", rec, o)[0]
     return {
         "name": rec[0:14].decode("utf-8", "replace").rstrip(),
         "hit_points": u32(14), "mana_points": u16(266),
@@ -27,7 +28,8 @@ def parse(rec):
         "variant_names": [rec[438 + 20*k:438 + 20*(k+1)].decode("utf-8", "replace").rstrip()
                           for k in range(5)],
         "description": rec[569:769].decode("utf-8", "replace").rstrip(),
-        "drops": [(u16(275 + 2*i), u32(315 + 4*i), u16(395 + 2*i))
+        "drops": [(u16(275 + 2*i), u32(315 + 4*i),
+                   round(i16(395 + 2*i) / 32767 * 100, 4))
                   for i in range(20) if u16(275 + 2*i)],
     }
 

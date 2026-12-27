@@ -28,7 +28,7 @@ You can browse the DB with the [SQLite Online IDE](https://sqliteonline.com/).
 
 The DB contains scraped data from the Open Faldon objects.dat and the drops.txt supplied by Catbert on Discord.
 
-Monster stats and drops are scraped by `monsters-scraper.py` from `monsters.dat` itself (see [monsters-dat-notes.md](monsters-dat-notes.md)); `monster_drops.chance` is the raw u16 chance weight from the record, not a percentage.
+Monster stats and drops are scraped by `monsters-scraper.py` from `monsters.dat` itself (see [monsters-dat-notes.md](monsters-dat-notes.md)); `monster_drops.chance` is a percent: the record's signed int16 chance divided by 32767 (32767 = 100%).
 
 ## Monsters
 

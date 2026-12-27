@@ -33,8 +33,9 @@ class MonsterParserMixin:
                     for i in range(length // item_len)]
         if fmt in self._SCALARS:
             return struct.unpack_from(self._SCALARS[fmt], self.bin_data, off)[0]
-        if fmt in ("uint16_array", "uint32_array"):
-            code = "<H" if fmt == "uint16_array" else "<I"
+        if fmt in ("uint16_array", "int16_array", "uint32_array"):
+            code = {"uint16_array": "<H", "int16_array": "<h",
+                    "uint32_array": "<I"}[fmt]
             size = struct.calcsize(code)
             return [struct.unpack_from(code, self.bin_data, off + i * size)[0]
                     for i in range(length // size)]

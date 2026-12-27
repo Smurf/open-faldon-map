@@ -38,7 +38,7 @@
         "drop_chances": {
             "address": "0x18B",
             "length": "0x28",
-            "format": "uint16_array"
+            "format": "int16_array"
         },
         "variant_names": {
             "address": "0x1B6",

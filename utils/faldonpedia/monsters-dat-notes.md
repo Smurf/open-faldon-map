@@ -26,7 +26,7 @@ All offsets are from the start of the 1072-byte record.
 | field_0x111 | 0x111 | 1 | uint8 | unknown (e.g. 85 grass snake, 40 wolf); kept raw |
 | drop_items | 0x113 | 40 | uint16 LE x20 | item ids (objects.dat numbering), 0 = empty slot |
 | drop_amounts | 0x13B | 80 | uint32 LE x20 | parallel to drop_items; matches drops.txt amount column exactly |
-| drop_chances | 0x18B | 40 | uint16 LE x20 | parallel to drop_items; raw weights, **not** percents |
+| drop_chances | 0x18B | 40 | int16 LE x20 | parallel to drop_items; signed fraction, 32767 == 100% |
 | variant_names | 0x1B6 | 100 | 5 x 20-char utf-8 | e.g. grass snake: `death snake`, `war snake`, `legendary snake`, `demon snake`, `grass snake o' death` |
 | resistances | 0x223 | 6 x 1 | int8 | lightning, fire, magic, poison, holy, cold (in this order) |
 | (padding) | 0x229 | 4 | - | always zero |
@@ -47,13 +47,14 @@ monsters; every item id is within the legacy objects.dat range
 (grass snake: Snake Skin, Rodent Fur, Serpent Shield, Egg,
 Gold Piece; wolf's 15 drops likewise, in order).
 
-`drop_chances` are raw u16 weights (32767 for the universally
-listed primary drop, tens-to-thousands otherwise). The percent
-values printed by the old drops.txt pipeline are derived from
-these weights by the server (log-correlation ~0.65 against the
-binary weights across 1,065 drops; the exact derivation, and the
-long-decimal percentages it produced, were not reproduced).
-`monster_drops.chance` therefore stores the raw weight.
+`drop_chances` are signed 16-bit fractions: 32767 == 100%
+(`chance_percent = raw / 32767 * 100`, stored in
+`monster_drops.chance`). No stored value exceeds 32767, and the
+87 slots at exactly 32767 are the primary drops. Note the modern
+server's old drops.txt printed percentages run at a median
+~0.098x of this value (its primary drops print as 10%), so those
+printed percentages are not the same quantity as the stored
+fraction; the conversion here follows the stored int16 semantics.
 
 One known divergence from drops.txt: snail's modern list has
 Snail Shell twice (amounts 1 and 2); the binary has one slot.

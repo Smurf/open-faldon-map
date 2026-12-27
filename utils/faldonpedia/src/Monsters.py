@@ -1,6 +1,6 @@
 from MonsterParserMixin import MonsterParserMixin
 
-from sqlalchemy import Boolean, Integer, String, Text
+from sqlalchemy import Boolean, Float, Integer, String, Text
 
 from sqlalchemy import ForeignKey
 from sqlalchemy import String, Integer, JSON
@@ -72,20 +72,23 @@ class Monster(MonsterParserMixin, Base):
                                      "field_0x234", "field_0x236",
                                      "field_0x238")}
 
+    # Drop chances are signed 16-bit fractions: 32767 == 100%.
+    CHANCE_MAX = 32767
+
     def drops(self):
-        """Yield (item_id, amount, chance_raw) for each used drop slot.
+        """Yield (item_id, amount, chance_percent) for each used slot.
 
         Drop slots are three parallel 20-slot arrays in the record:
-        item ids (u16 @0x113), amounts (u32 @0x13B) and raw chance
-        weights (u16 @0x18B). A slot is used iff its item id != 0.
-        item_id indexes items.id in the objects.dat scrape.
+        item ids (u16 @0x113), amounts (u32 @0x13B) and chances
+        (int16 @0x18B, 32767 == 100%). A slot is used iff its item
+        id != 0. item_id indexes items.id in the objects.dat scrape.
         """
         d = self.monster_data
         for item_id, amount, chance in zip(d["drop_items"],
                                            d["drop_amounts"],
                                            d["drop_chances"]):
             if item_id:
-                yield item_id, amount, chance
+                yield item_id, amount, round(chance / self.CHANCE_MAX * 100, 4)
 
 
 class MonsterDrops(Base):
@@ -95,13 +98,12 @@ class MonsterDrops(Base):
     monster_id: Mapped[int] = mapped_column(Integer(), ForeignKey("monsters.id"))
     item_id: Mapped[int] = mapped_column(Integer(), ForeignKey("items.id"))
     amount: Mapped[int] = mapped_column(Integer())
-    # Raw u16 chance weight stored in the record (@0x18B), not a
-    # percentage: the server's printed % is derived from these
-    # weights (see monsters-dat-notes.md).
-    chance: Mapped[int] = mapped_column(Integer())
+    # Chance percent: the record's signed int16 @0x18B divided by
+    # 32767 (32767 == 100%). See monsters-dat-notes.md.
+    chance: Mapped[float] = mapped_column(Float())
 
     def __init__(self, drop_id: int, monster_id: int, item_id: int,
-                 amount: int, chance: int):
+                 amount: int, chance: float):
         self.id = drop_id
         self.monster_id = monster_id
         self.item_id = item_id
