@@ -121,9 +121,8 @@ label {
 }
 .map-pill:hover{ border-color:#00BFFF; color:#fff; }
 .map-pill.active{ background:#00BFFF; color:#000; font-weight:bold; border-color:#00BFFF; }
-.map-pill.has-mob{ border-color:#00BFFF; color:#bfe9ff; background:#0d2f3f; font-weight:bold; }
-.map-pill.has-mob::after{ content:" *"; }
-.map-pill.active.has-mob{ background:#00BFFF; color:#000; }
+.map-pill.has-mob{ border:2px solid #2ecc71; color:#bfe9ff; background:#0d2f3f; font-weight:bold; }
+.map-pill.active.has-mob{ background:#00BFFF; color:#000; border:2px solid #2ecc71; }
 .combobox input::placeholder{ color:#888; }
 .switch{ display:flex; align-items:center; gap:6px; cursor:pointer; font-size:14px; }
 .status{ color:#999; font-size:14px; }

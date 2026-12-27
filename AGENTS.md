@@ -106,7 +106,7 @@ Gotchas learned the hard way:
   option shows its spawn count/maps from `spawnCountByMonster`
   (built in `loadSpawns`). Keyboard: arrows + Enter + Esc. Map
   choice is pill buttons (`#map_pills`, rendered by
-  `renderMapPills()`): `*` marks maps containing the selected
+  `renderMapPills()`): A green outline marks maps containing the selected
   monster. There is no `monster_form`/`<select>` anymore — grep for
   `monster_select`/`map_select` before assuming old wiring.
 
