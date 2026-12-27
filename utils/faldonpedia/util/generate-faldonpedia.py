@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Generate the single-page Faldonpedia (repo-root faldonpedia.html).
+
+Reads db/faldon-data.sqlite and embeds all monsters, items and
+drops as JSON into util/faldonpedia-template.html. Routes in the
+page are hash-based deep links: #/monster/<id> and #/item/<id>.
+"""
+import json
+import sqlite3
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent                    # util/
+ROOT = HERE.parents[2]                                    # repo root
+DB = HERE.parent / "db/faldon-data.sqlite"
+TEMPLATE = HERE / "faldonpedia-template.html"
+OUT = ROOT / "faldonpedia.html"
+TOKEN = "/*__FALDONPEDIA_DATA__*/"
+
+WEAPON_TYPES = {0: "unclassified", 1: "sword", 2: "mace", 3: "axe",
+                4: "staff", 5: "bow"}
+
+
+def main():
+    db = sqlite3.connect(DB)
+    db.row_factory = sqlite3.Row
+
+    monsters = []
+    drops_by_monster = {}
+    for r in db.execute("SELECT * FROM monster_drops ORDER BY monster_id, id"):
+        drops_by_monster.setdefault(r["monster_id"], []).append(
+            {"item_id": r["item_id"], "amount": r["amount"], "chance": r["chance"]})
+    for r in db.execute("SELECT * FROM monsters ORDER BY id"):
+        monsters.append({
+            "id": r["id"], "name": r["name"], "exp": r["exp"],
+            "hit_points": r["hit_points"], "mana_points": r["mana_points"],
+            "lore_min": r["lore_min"], "lore_max": r["lore_max"],
+            "taming_min": r["taming_min"], "taming_max": r["taming_max"],
+            "resistances": json.loads(r["resistances"]),
+            "variant_names": json.loads(r["variant_names"]),
+            "description": r["description"],
+            "drops": drops_by_monster.get(r["id"], []),
+        })
+
+    dropped_by = {}
+    for m in monsters:
+        for d in m["drops"]:
+            dropped_by.setdefault(d["item_id"], []).append(
+                {"monster_id": m["id"], "amount": d["amount"], "chance": d["chance"]})
+
+    items = []
+    for r in db.execute("""
+            SELECT i.*, e.block, e.requirements, e.stat_mods, e.resistances,
+                   w.weapon_type, w.minimum_damage, w.maximum_damage,
+                   w.attack_rating, w.type_attributes
+            FROM items i JOIN equipable e USING (id)
+            LEFT JOIN weapons w USING (id) ORDER BY i.id"""):
+        weapon = None
+        if r["weapon_type"] is not None:
+            weapon = {
+                "weapon_type_name": WEAPON_TYPES.get(r["weapon_type"], "unknown"),
+                "minimum_damage": r["minimum_damage"],
+                "maximum_damage": r["maximum_damage"],
+                "attack_rating": r["attack_rating"],
+                "type_attributes": json.loads(r["type_attributes"]),
+            }
+        items.append({
+            "id": r["id"], "name": r["name"], "plural_name": r["plural_name"],
+            "weight": r["weight"], "type_name": r["type"],
+            "block": r["block"],
+            "requirements": json.loads(r["requirements"]),
+            "stat_mods": json.loads(r["stat_mods"]),
+            "resistances": json.loads(r["resistances"]),
+            "weapon": weapon,
+            "dropped_by": dropped_by.get(r["id"], []),
+        })
+    # type column is the numeric enum in the DB; resolve names for display
+    type_names = {r["id"]: r["type"] for r in db.execute("SELECT * FROM item_type")}
+    for it in items:
+        it["type_name"] = type_names.get(it["type_name"], "unknown")
+
+    data = json.dumps({"monsters": monsters, "items": items},
+                      separators=(",", ":")).replace("</", "<\\/")
+    html = TEMPLATE.read_text()
+    assert TOKEN in html, f"template missing data token {TOKEN}"
+    OUT.write_text(html.replace(TOKEN, data))
+    print(f"wrote {OUT} ({len(monsters)} monsters, {len(items)} items)")
+
+
+if __name__ == "__main__":
+    main()

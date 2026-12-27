@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Faldonpedia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { background:#000; color:#ddd; font-family:Georgia,serif; margin:0; }
+  a { color:#00BFFF; text-decoration:none; }
+  a:hover { color:#fff; text-decoration:underline; }
+  header { padding:14px 20px; border-bottom:1px solid #333; display:flex; gap:18px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:24px; margin:0; color:#fff; }
+  nav a { margin-right:14px; }
+  #search { background:#111; color:#ddd; border:1px solid #444; border-radius:4px; padding:5px 9px; min-width:220px; }
+  main { padding:18px 20px 40px; max-width:980px; }
+  .crumbs { font-size:14px; margin-bottom:10px; color:#999; }
+  h2 { color:#fff; margin:6px 0 4px; }
+  .sub { color:#999; margin-top:0; }
+  table { border-collapse:collapse; margin:12px 0 22px; }
+  th, td { border:1px solid #333; padding:5px 10px; text-align:left; font-size:15px; }
+  th { color:#999; font-weight:normal; }
+  .stats td:first-child { color:#999; }
+  .res { display:inline-block; border:1px solid #444; border-radius:10px; padding:1px 9px; margin:2px 3px 2px 0; font-size:14px; }
+  .res.nz { border-color:#00BFFF; color:#bfe9ff; }
+  .list { columns:2; column-gap:36px; padding-left:18px; }
+  .list li { margin:2px 0; break-inside:avoid; }
+  .desc { color:#bbb; font-style:italic; max-width:720px; }
+  .none { color:#777; }
+  .count { color:#777; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="#/" style="color:#fff">Faldonpedia</a></h1>
+  <nav>
+    <a href="#/monsters">Monsters</a>
+    <a href="#/items">Items</a>
+    <a href="../index.html">Map</a>
+  </nav>
+  <input id="search" type="search" placeholder="Search monsters and items..." size="30">
+</header>
+<main id="app">Loading...</main>
+
+<script>
+"use strict";
+const DATA = /*__FALDONPEDIA_DATA__*/;
+const monstersById = new Map(DATA.monsters.map(m => [m.id, m]));
+const itemsById = new Map(DATA.items.map(i => [i.id, i]));
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtChance = c => (c == null ? "" : (+c).toFixed(4).replace(/\.?0+$/, "") + "%");
+const hasNz = obj => Object.entries(obj || {}).filter(([, v]) => v);
+const byName = (a, b) => a.name.localeCompare(b.name);
+
+function resChips(res) {
+  const entries = Object.entries(res || {});
+  if (!entries.length) return '<span class="none">none recorded</span>';
+  return entries.map(([k, v]) =>
+    `<span class="res${v ? " nz" : ""}">${esc(k)}: ${esc(v)}</span>`).join(" ");
+}
+
+function statRows(pairs) {
+  return "<table class='stats'>" + pairs.map(([k, v]) =>
+    `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("") + "</table>";
+}
+
+function searchBox() { return document.getElementById("search"); }
+
+function monsterList(filter) {
+  const q = (filter || "").toLowerCase();
+  const rows = DATA.monsters.filter(m =>
+    !q || m.name.toLowerCase().includes(q) ||
+    (m.variant_names || []).some(v => v.toLowerCase().includes(q))).sort(byName);
+  return `<p class="count">${rows.length} monsters</p><ul class="list">` +
+    rows.map(m => `<li><a href="#/monster/${m.id}">${esc(m.name)}</a></li>`).join("") + "</ul>";
+}
+
+function itemList(filter) {
+  const q = (filter || "").toLowerCase();
+  const rows = DATA.items.filter(i => !q || i.name.toLowerCase().includes(q)).sort(byName);
+  return `<p class="count">${rows.length} items</p><ul class="list">` +
+    rows.map(i => `<li><a href="#/item/${i.id}">${esc(i.name)}</a> <span class="count">${esc(i.type_name)}</span></li>`).join("") + "</ul>";
+}
+
+function renderHome() {
+  document.title = "Faldonpedia";
+  const q = searchBox() ? searchBox().value : "";
+  document.getElementById("app").innerHTML =
+    `<h2>Faldonpedia</h2>
+     <p class="sub">${DATA.monsters.length} monsters &middot; ${DATA.items.length} items.
+     Pick a monster to see its drops, then click a drop to see the item &mdash;
+     every entry is deep-linkable (e.g. <a href="#/monster/4">#/monster/4</a>).</p>
+     <div id="results">${q ? monsterList(q) + itemList(q)
+                             : monsterList("") + itemList("")}</div>`;
+}
+
+function renderMonster(id) {
+  const m = monstersById.get(id);
+  if (!m) return renderNotFound("monster", id);
+  document.title = `${m.name} - Faldonpedia`;
+  const drops = (m.drops || []).map(d => {
+    const it = itemsById.get(d.item_id);
+    return `<tr><td><a href="#/item/${d.item_id}">${esc(it ? it.name : "item #" + d.item_id)}</a></td>` +
+           `<td>${esc(d.amount)}</td><td>${esc(fmtChance(d.chance))}</td></tr>`;
+  }).join("");
+  document.getElementById("app").innerHTML = `
+    <p class="crumbs"><a href="#/">Faldonpedia</a> / <a href="#/monsters">Monsters</a> / ${esc(m.name)}</p>
+    <h2>${esc(m.name)}</h2>
+    <p class="sub">monster #${m.id}${m.variant_names && m.variant_names.length ? " &middot; also: " + m.variant_names.map(esc).join(", ") : ""}</p>
+    ${m.description ? `<p class="desc">${esc(m.description)}</p>` : ""}
+    ${statRows([["Hit points", m.hit_points], ["Mana points", m.mana_points],
+               ["Experience", m.exp], ["Lore", `${m.lore_min} to ${m.lore_max}`],
+               ["Taming", `${m.taming_min} to ${m.taming_max}`]])}
+    <p>Resistances: ${resChips(m.resistances)}</p>
+    <h3>Drops (${(m.drops || []).length})</h3>
+    ${drops ? `<table><tr><th>Item</th><th>Amount</th><th>Chance</th></tr>${drops}</table>`
+            : '<p class="none">No drops recorded.</p>'}`;
+}
+
+function renderItem(id) {
+  const it = itemsById.get(id);
+  if (!it) return renderNotFound("item", id);
+  document.title = `${it.name} - Faldonpedia`;
+  const req = hasNz(it.requirements), mods = hasNz(it.stat_mods), res = hasNz(it.resistances);
+  const w = it.weapon;
+  const droppedBy = (it.dropped_by || []).map(d => {
+    const m = monstersById.get(d.monster_id);
+    return `<tr><td><a href="#/monster/${d.monster_id}">${esc(m ? m.name : "monster #" + d.monster_id)}</a></td>` +
+           `<td>${esc(d.amount)}</td><td>${esc(fmtChance(d.chance))}</td></tr>`;
+  }).join("");
+  document.getElementById("app").innerHTML = `
+    <p class="crumbs"><a href="#/">Faldonpedia</a> / <a href="#/items">Items</a> / ${esc(it.name)}</p>
+    <h2>${esc(it.name)}</h2>
+    <p class="sub">item #${it.id} &middot; ${esc(it.type_name)}${it.plural_name && it.plural_name !== it.name ? " &middot; plural: " + esc(it.plural_name) : ""}</p>
+    ${statRows([["Weight", it.weight], ["Block", it.block]]
+      .concat(w ? [["Weapon type", w.weapon_type_name],
+                   ["Damage", `${w.minimum_damage} to ${w.maximum_damage}`],
+                   ["Attack rating", w.attack_rating],
+                   ["Attributes", hasNz(w.type_attributes).map(([k]) => esc(k)).join(", ") || "none"]]
+                : []))}
+    <p>Requirements: ${req.length ? req.map(([k, v]) => `${esc(k)} ${esc(v)}`).join(", ") : '<span class="none">none</span>'}</p>
+    <p>Stat mods: ${mods.length ? mods.map(([k, v]) => `${esc(k)} ${v > 0 ? "+" : ""}${esc(v)}`).join(", ") : '<span class="none">none</span>'}</p>
+    <p>Resistances: ${resChips(it.resistances)}</p>
+    <h3>Dropped by (${(it.dropped_by || []).length})</h3>
+    ${droppedBy ? `<table><tr><th>Monster</th><th>Amount</th><th>Chance</th></tr>${droppedBy}</table>`
+                : '<p class="none">No monster drops this.</p>'}`;
+}
+
+function renderNotFound(kind, id) {
+  document.title = "Not found - Faldonpedia";
+  document.getElementById("app").innerHTML =
+    `<p class="crumbs"><a href="#/">Faldonpedia</a></p><h2>No ${esc(kind)} #${esc(id)}</h2>` +
+    `<p><a href="#/${kind}s">Browse ${esc(kind)}s</a></p>`;
+}
+
+function renderList(kind) {
+  document.title = `${kind}s - Faldonpedia`;
+  const q = searchBox() ? searchBox().value : "";
+  document.getElementById("app").innerHTML =
+    `<p class="crumbs"><a href="#/">Faldonpedia</a> / ${kind}s</p><h2>${kind}s</h2>` +
+    `<div id="results">${kind === "monster" ? monsterList(q) : itemList(q)}</div>`;
+}
+
+function render() {
+  const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  const [head, tail] = parts;
+  if (head === "monster" || head === "monsters") {
+    tail ? renderMonster(parseInt(tail, 10)) : renderList("monster");
+  } else if (head === "item" || head === "items") {
+    tail ? renderItem(parseInt(tail, 10)) : renderList("item");
+  } else {
+    renderHome();
+  }
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", render);
+// The search box lives in the static header, so re-rendering the
+// current route keeps focus and the typed value.
+document.getElementById("search").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
