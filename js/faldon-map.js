@@ -1,5 +1,6 @@
 var spawnData = new Array();
 var monsterData = new Array();
+var monsterById = {};
 var portalData = new Array();
 
 var mapWidth = 16384;
@@ -82,6 +83,8 @@ function toTitleCase(tomod) {
 
 function loadMonsters() {
     $.get("monsters.txt", function(data) {
+        monsterData.length = 0;
+        monsterById = {};
         var lines = data.split("\n");
 
         for (var i = 0; i < lines.length - 1; i++) {
@@ -89,9 +92,10 @@ function loadMonsters() {
 
             var monster = new Object();
             monster.id = mData[0];
-            monster.name = toTitleCase(mData[1]);
+            monster.name = toTitleCase((mData[1] || "").trim());
 
             monsterData.push(monster);
+            monsterById[monster.id] = monster;
         }
         
         //Sort and draw the monster selection separately
@@ -187,11 +191,9 @@ function loadSpawns() {
             if (sData[5] != ""){
                 spawn.scriptName = sData[5];
             }
-            if (monsterData[spawn.monster] != undefined) {
-                spawn.name = monsterData[spawn.monster].name;
-            } else {
-                spawn.name = "No name for ID " + spawn.monster;
-            }
+            // Name is resolved lazily in drawSpawns(): monsters.txt
+            // and the spawn table load asynchronously, so resolving
+            // here races and can blank every name to "No name...".
             spawnData.push(spawn);
         }
     });
@@ -298,6 +300,8 @@ function drawSpawns(mapNr, monsterId) {
         if(spawn.scriptName){
             tooltip.innerText = spawn.scriptName;
         }else{
+            var monsterInfo = monsterById[spawn.monster] || monsterData[spawn.monster];
+            spawn.name = monsterInfo ? monsterInfo.name : "No name for ID " + spawn.monster;
             tooltip.innerText = spawn.name;
         }
         var image = document.createElement("img");
