@@ -37,8 +37,10 @@ Usage:
 Defaults: every nm*.map under <faldon-dir>/Maps, PNGs named
 <mapnumber>.png in the out dir. With --dzsave, each rendered PNG
 is also tiled for OpenSeadragon via:
-  vips dzsave <n>.png <n> --vips-concurrency=16 --overlap 16 --compression 9
+  vips dzsave <n>.png <n> --vips-concurrency=16 --overlap 16 --compression 9 --suffix .png
 (requires libvips' vips on PATH; produces <n>.dzi + <n>_files/).
+PNG tiles preserve transparency outside the diamond; JPEG tiles
+would flatten it to opaque white.
 """
 import argparse
 import shutil
@@ -344,7 +346,7 @@ def main():
             print(f"dzsave {out_png} -> {base}.dzi", flush=True)
             subprocess.run([vips, "dzsave", out_png.name, base.name,
                             "--vips-concurrency=16", "--overlap", "16",
-                            "--compression", "9"],
+                            "--compression", "9", "--suffix", ".png"],
                            cwd=out_png.parent, check=True)
     return 0
 

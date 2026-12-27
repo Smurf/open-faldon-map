@@ -159,4 +159,4 @@ label {
 /* Confine OpenSeadragon's overlays (which use very large z-index
    values internally) to the viewer stacking context, so they stay
    beneath the toolbar dropdowns and the Faldonpedia side panel. */
-#faldon-map{ position:relative; z-index:0; }
+#faldon-map{ position:relative; z-index:0; background:transparent; }

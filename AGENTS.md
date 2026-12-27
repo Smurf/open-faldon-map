@@ -148,7 +148,8 @@ Gotchas learned the hard way:
 map in `../Faldon/Maps/` to
 `static/maps/huge/<N>.png` at 16384x8192 (with `--dzsave` also
 running `vips dzsave <N>.png <N> --vips-concurrency=16 --overlap 16
---compression 9` to produce the `<N>.dzi` + `<N>_files/` tiles the
+--compression 9 --suffix .png` (PNG tiles keep transparency
+outside the diamond; JPEG tiles would flatten it to white) to produce the `<N>.dzi` + `<N>_files/` tiles the
 viewer loads — `tileSources` in `js/faldon-map.js` point there;
 the old stitched `map/huge/` dir is no longer referenced),
 porting the reference

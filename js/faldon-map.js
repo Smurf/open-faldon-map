@@ -611,6 +611,7 @@ function startViewport() {
 
     osConfig = {
         id: "faldon-map",
+        backgroundColor: "transparent",
         showNavigator: true,
         navigatorPosition: "BOTTOM_LEFT",
         prefixUrl: "images/",
