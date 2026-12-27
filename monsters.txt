@@ -167,33 +167,3 @@
 166,ice skater    
 167,elf           
 168,elf           
-169,ladybug       
-170,daijou        
-171,strong warrior
-172,serpent       
-173,doom beetle   
-174,dung beetle   
-175,medium warrior
-176,warrior       
-177,human         
-178,mage          
-179,medium mage   
-180,strong mage   
-181,pigvine       
-182,tarantula
-183,greaterdragon
-184,chaos spider
-185,omar
-186,Frost Golem
-187,Catbert
-188,Sun Bear
-189,blue wyrm
-190,black skeleton
-191,black dragon
-192,black wyrm
-193,black tiger
-194,red serpent
-195,black sire
-196,white dragon
-197,Fenrir
-198,Easter Bunny
