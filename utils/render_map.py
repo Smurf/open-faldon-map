@@ -27,8 +27,8 @@ format's authoritative reader:
     layer by layer (10 layers, +96px raised each in sector space),
     composited at half scale into 16384x8192, i.e. tile step
     16x8px, ground sprites scaled to 32px wide, bottom-aligned to
-    (x+y)*8 - layer*48. Sprites are downscaled with BILINEAR to
-    match the reference's filtered sector downscale (the reference's sector downscale is
+    (x+y)*8 - layer*48. Sprites are downscaled with NEAREST (bilinear was tried
+    and rejected: it fringes tile edges and muddies alpha) (the reference's sector downscale is
     equivalent geometry; interpolation differs slightly).
 
 Usage:
@@ -194,7 +194,7 @@ class SpriteCache:
             box = (slice_w * seq, 0, slice_w * seq + slice_w, min(crop_h, src.height))
             if box[0] < src.width:
                 crop = src.crop(box)
-                result = crop.resize((32, max(1, crop.height // 2)), Image.BILINEAR)
+                result = crop.resize((32, max(1, crop.height // 2)), Image.NEAREST)
         self.crops[key] = result
         return result
 
@@ -212,7 +212,7 @@ class SpriteCache:
             if box[0] < src.width:
                 crop = src.crop(box)
                 result = crop.resize((max(1, w // 2), max(1, crop.height // 2)),
-                                     Image.BILINEAR)
+                                     Image.NEAREST)
         self.crops[key] = result
         return result
 
