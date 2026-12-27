@@ -1,3 +1,5 @@
+import string
+
 from MonsterParserMixin import MonsterParserMixin
 
 from sqlalchemy import Boolean, Float, Integer, String, Text
@@ -57,7 +59,7 @@ class Monster(MonsterParserMixin, Base):
 
         d = self.monster_data
         self.id = monster_id
-        self.name = d["name"]
+        self.name = string.capwords(d["name"])
         self.exp = d["exp"]
         self.hit_points = d["hit_points"]
         self.mana_points = d["mana_points"]
@@ -66,7 +68,7 @@ class Monster(MonsterParserMixin, Base):
         self.taming_min = d["taming_min"]
         self.taming_max = d["taming_min"] + 20
         self.resistances = d["resistances"]
-        self.variant_names = [v for v in d["variant_names"] if v]
+        self.variant_names = [string.capwords(v) for v in d["variant_names"] if v]
         self.description = d["description"]
         self.raw = {k: d[k] for k in ("field_0x111", "field_0x231",
                                      "field_0x234", "field_0x236",

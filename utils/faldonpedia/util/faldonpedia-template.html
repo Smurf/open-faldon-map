@@ -25,6 +25,7 @@
   .list { columns:2; column-gap:36px; padding-left:18px; }
   .list li { margin:2px 0; break-inside:avoid; }
   .desc { color:#bbb; font-style:italic; max-width:720px; }
+  .mob-art { display:block; max-height:140px; max-width:280px; margin:8px 0 12px; image-rendering:pixelated; }
   .none { color:#777; }
   .count { color:#777; font-size:14px; }
   body.embed header { display:none; }
@@ -108,6 +109,7 @@ function renderMonster(id) {
   document.getElementById("app").innerHTML = `
     <p class="crumbs"><a href="#/">Faldonpedia</a> / <a href="#/monsters">Monsters</a> / ${esc(m.name)}</p>
     <h2>${esc(m.name)}</h2>
+    <img class="mob-art" src="images/mob-art/${m.id}.png" alt="${esc(m.name)} art" onerror="this.remove()">
     <p class="sub">monster #${m.id}${m.variant_names && m.variant_names.length ? " &middot; also: " + m.variant_names.map(esc).join(", ") : ""}</p>
     ${m.description ? `<p class="desc">${esc(m.description)}</p>` : ""}
     ${statRows([["Hit points", m.hit_points], ["Mana points", m.mana_points],

@@ -8,7 +8,7 @@ order recorded in the old drops.txt pipeline.
 
 Usage (from utils/faldonpedia/): python3 util/verify-monsters.py [db-path]
 """
-import json, sqlite3, struct, sys
+import json, sqlite3, string, struct, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,12 +20,12 @@ def parse(rec):
     i8 = lambda o: struct.unpack_from("<b", rec, o)[0]
     i16 = lambda o: struct.unpack_from("<h", rec, o)[0]
     return {
-        "name": rec[0:14].decode("utf-8", "replace").rstrip(),
+        "name": string.capwords(rec[0:14].decode("utf-8", "replace").rstrip()),
         "hit_points": u32(14), "mana_points": u16(266),
         "taming_min": rec[272], "exp": u32(557), "lore_min": u16(769),
         "resistances": {"lightning": i8(547), "fire": i8(548), "magic": i8(549),
                         "poison": i8(550), "holy": i8(551), "cold": i8(552)},
-        "variant_names": [rec[438 + 20*k:438 + 20*(k+1)].decode("utf-8", "replace").rstrip()
+        "variant_names": [string.capwords(rec[438 + 20*k:438 + 20*(k+1)].decode("utf-8", "replace").rstrip())
                           for k in range(5)],
         "description": rec[569:769].decode("utf-8", "replace").rstrip(),
         "drops": [(u16(275 + 2*i), u32(315 + 4*i),
