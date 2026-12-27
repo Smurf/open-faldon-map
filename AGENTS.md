@@ -101,8 +101,11 @@ Gotchas learned the hard way:
   on its spawn nearest the map centre via `centerOnClosestSpawn()`.
   "Centre" is the projected centre tile (256,256) → viewport
   (0.5, 0.25), **not** image centre (0.5, 0.5) (≈ tile 512,512 in iso).
-  OSD sequence that works: `zoomTo(z, point, true)` then
-  `panTo(point, true)`.
+  Marker projection must target the diamond *centre*
+  (`tileToViewport`: `sx = (x-y)*16 + 8192 + 16`,
+  `sy = (x+y)*8 + 8`) — the sprite's top-left offset by half a tile
+  was another alignment bug. OSD sequence that works:
+  `zoomTo(z, point, true)` then `panTo(point, true)`.
 - Spawn markers are clickable (`MouseTracker` in `drawSpawns`, same
   pattern as portals): they open a same-origin `<iframe>` side panel
   (`#faldonpedia_panel`) loading `faldonpedia.html?embed=1#/monster/<id>`
@@ -154,8 +157,9 @@ PC1Edit): PC1 u16-command sprites with the generated colour
 palette, tile icons from ArtDir/1, items from ArtDir/3, sector/
 layer draw order, tile step sx=16/sy=8 (diamond 32x16). **The
 viewer's iso step is likewise 16x8** (`tileHeight = 8` in
-`js/faldon-map.js`); it was 4 (half-height) until 2026-12-27 —
-spawn/portal markers plotted at half their correct Y before that.
+`js/faldon-map.js`, markers at diamond centres +16/+8); it was
+4 (half-height, sprite-corner) until 2026-12-27 — spawn/portal
+markers plotted at half their correct Y before that.
 Rendered PNGs/DZI tiles are gitignored outputs, not committed. Maps with no
 patched version (1, 3, 6) render only on explicit `--map nm1`
 etc., falling back to the 2009 root file (with a printed note).

@@ -23,8 +23,8 @@ var ALL_SPAWNS = -1;
 // Iso-project a tile to viewport coords (same math as drawSpawns),
 // plus the pixel coords used for distance-to-center comparisons.
 function tileToViewport(x, y) {
-    var sx = (x - y) * tileWidth + mapWidth / 2;
-    var sy = (x + y) * tileHeight;
+    var sx = (x - y) * tileWidth + mapWidth / 2 + tileWidth;
+    var sy = (x + y) * tileHeight + tileHeight;
     return { vx: sx / mapWidth, vy: sy / mapHeight, sx: sx, sy: sy };
 }
 
@@ -336,8 +336,8 @@ function parsePortals(data, source) {
             var y = parseInt(portal.to_y);
 
             var sx = (x - y) * tileWidth;
-            sx += mapWidth / 2;
-            var sy = (x + y) * tileHeight;
+            sx += mapWidth / 2 + tileWidth; // diamond centre, not sprite left edge
+            var sy = (x + y) * tileHeight + tileHeight;
             var vx = sx / mapWidth; //viewport x
             var vy = sy / mapHeight; //viewport y
             
@@ -413,8 +413,8 @@ function drawPortals(mapNr) {
             var y = parseInt(portal.y);
 
             var sx = (x - y) * tileWidth;
-            sx += mapWidth / 2;
-            var sy = (x + y) * tileHeight;
+            sx += mapWidth / 2 + tileWidth; // diamond centre, not sprite left edge
+            var sy = (x + y) * tileHeight + tileHeight;
             var vx = sx / mapWidth; //viewport x
             var vy = sy / mapHeight; //viewport y
 
@@ -551,8 +551,8 @@ function drawSpawns(mapNr, monsterId) {
         var y = parseInt(spawn.y);
 
         var sx = (x - y) * tileWidth;
-        sx += mapWidth / 2;
-        var sy = (x + y) * tileHeight;
+        sx += mapWidth / 2 + tileWidth; // diamond centre, not sprite left edge
+        var sy = (x + y) * tileHeight + tileHeight;
         var vx = sx / mapWidth; //viewport x
         var vy = sy / mapHeight; //viewport y
 
