@@ -22,19 +22,6 @@ def read_file(filename:str)->bytes:
 
     return data
 
-# read bin data until a specific byte
-def read_until(bin_data:bytes, search_byte:bytes)-> Tuple[bytearray, bytes] | None:
-    data = bytearray()
-    for i in range(len(bin_data)):
-        byte = bin_data[i].to_bytes()
-        rest_bytes = bin_data[i:]
-        if byte.hex() == search_byte.hex():
-            print('found end byte')
-            break
-        byte = int.from_bytes(byte, byteorder='big', signed=False)
-        data.append(byte)
-    return (data, rest_bytes)
-
 def chunkify(object_data:bytearray):
     """Splits a bytearray into 499 byte chunks.
 
@@ -45,6 +32,10 @@ def chunkify(object_data:bytearray):
         A list of bytearray objects, each containing 499 bytes.
     """
 
+    if len(object_data) % 499:
+        raise ValueError(
+            f"objects.dat size {len(object_data)} is not a multiple of "
+            f"the 499-byte record size ({len(object_data) % 499} trailing bytes)")
     num_chunks = len(object_data) // 499
     chunks = []
 
@@ -68,7 +59,7 @@ def main():
     with open('./json/object-schema.json', 'r') as f:
         schema_dict = json.loads(f.read())
     
-    engine = create_engine("sqlite:///./db/faldon-data.sqlite", echo=True)
+    engine = create_engine("sqlite:///./db/faldon-data.sqlite", echo=False)
     Base.metadata.create_all(engine)
     # We have to do this because of sqlalchemy magic
     # If this isn't done the tables aren't automatically created
@@ -85,10 +76,14 @@ def main():
             case _:
                 equipable.append(Equipable(obj_id+1, obj, schema_dict))
     with Session(engine) as session:
+        for model in (Weapon, Equipable, Item, ItemTypeTable):
+            session.query(model).delete()
+        session.commit()
         init_item_type_table(session)
         session.add_all(equipable)
         session.add_all(weapons)
         session.commit()
+    print(f"wrote {len(chunks)} items ({len(weapons)} weapons) to {engine.url}")
 
 if __name__ == "__main__":
     main()

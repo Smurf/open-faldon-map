@@ -61,6 +61,6 @@ class ItemParserMixin():
                         item_data[field] = unsigned
                     case "uint16":
                         read_data = self.read_data(self.bin_data, address, length, "@H")
-                        item_data[field] = int.from_bytes(read_data, byteorder='big', signed=True)
+                        item_data[field] = int.from_bytes(read_data, byteorder='big', signed=False)
                     case _:
                         print(f"field format of {field_type} not defined...")
