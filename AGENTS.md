@@ -58,7 +58,8 @@ monsters.html drops.html
 human-warps.txt             38 curated portals (formerly portals.txt)
 extracted-warps.txt         178 warps extracted from .map files (CRLF!)
 monster-spawns-new.txt      spawn table the viewer loads (server-side data)
-monsters.txt                id -> name list; row index == id (0-based file)
+monster-spawns.txt          owner's updated spawn table (NOT loaded by viewer; see below)
+monsters.txt                id -> name list, ids 0-168; row index == id
 js/faldon-map.js            map viewer logic (only first-party JS)
 js/openseadragon*.js, jquery.js   vendored libraries — don't edit
 map/huge/*.dzi              pre-rendered map tiles (pages 1-9)
@@ -104,7 +105,28 @@ Gotchas learned the hard way:
   pattern as portals): they open a same-origin `<iframe>` side panel
   (`#faldonpedia_panel`) loading `faldonpedia.html?embed=1#/monster/<id>`
   — static, no server code needed; `?embed=1` hides the Faldonpedia
-  header. Panel close via its ✕ button or Escape.
+  header. Panel close via its ✕ button or Escape. The panel header
+  also has a **"Follow spawns"** checkbox (default on, persisted in
+  `localStorage` key `faldonpedia_follow_spawns`): when on, navigating
+  the panel to a monster selects it on the map like a combobox pick
+  (`selectMonster` + centering); when off, panel navigation leaves
+  the map selection alone. Either way the panel title and
+  "Open full page" link track the iframe's current route, posted via
+  `postMessage` (`faldonpedia-route`, validated by
+  `event.source === frame.contentWindow`). The route the panel was
+  opened with is ignored for selection purposes
+  (`pendingPanelRoute`) so clicking a marker doesn't make the map jump.
+- Stacking: `#faldon-map` must keep `position:relative; z-index:0`
+  (css/style.css) so OpenSeadragon's huge internal z-indexes stay
+  confined to the viewer; without it markers paint over the side
+  panel/dropdowns. Panel is `z-index:1000`, toolbar `z-index:10`.
+- Toolbar layout (`index.html`): blue 📖 Faldonpedia pill button first
+  (link to the full encyclopedia), then the monster combobox (no
+  visible "Monster" label — `aria-label` only), map pills (no visible
+  "Map" label), portals switch, status line. Default map on load is
+  `DEFAULT_MAP = "7"`. When changing `style.css`, bump the `?v=N`
+  cache-buster on its `<link>` or browsers may keep the old sheet
+  (that caused black-on-black dropdown text once).
 - Monster selection is a custom combobox (`#monster_search`), not a
   `<select>`: focus/browse button opens the full alphabetical list
   (discoverability), typing filters by name/id substring, and each
@@ -119,9 +141,21 @@ Gotchas learned the hard way:
 
 - **Monster/NPC spawns are server-side; they are not in `nm*.map`**
   (proven in `MAP_SPAWNS_NOTES.md`). Do not try to regenerate
-  `monster-spawns-new.txt` from map files. It was de-duplicated
-  (3,786 data rows; 4 map-10 tutorial rows kept though map 10 has
-  no image).
+  either spawn file from map files. `monster-spawns-new.txt` (the
+  file the viewer loads) was de-duplicated (3,786 data rows;
+  4 map-10 tutorial rows kept though map 10 has no image).
+  **Open discrepancy (2026-12-27, commit `44228e3`):** the owner
+  updated `monster-spawns.txt` (4,133 rows, no script names,
+  151 exact duplicates, mob ids to 182) and truncated
+  `monsters.txt` to ids 0-168, but the viewer still loads
+  `monster-spawns-new.txt` — whose 398 rows with mob ids 169-197
+  are now nameless in the viewer (not in the combobox; tooltip
+  "No name for ID …" under -ALL-). Which spawns file is canonical,
+  and whether to merge script names from `-new` into the updated
+  file before switching, is **unresolved — confirm with the owner**
+  before changing `loadSpawns()`' source. Note the faldonpedia
+  DB/HTML pipeline reads neither text file (sources are the
+  `.dat` files), so regenerating them does not reflect txt edits.
 - `.map` tile index is **column-major**: `idx = (x*512 + y)*8`
   (row-major transposes everything and fails every cross-check).
   Object records are 24 bytes chained per tile; `'W'` records are
@@ -179,6 +213,12 @@ Semantics that are easy to get wrong (full detail in
   three parallel 20-slot arrays (items u16@0x113, amounts u32@0x13B,
   chances int16@0x18B); a slot is used iff item id != 0.
   `lore_max`/`taming_max` are derived as min+20 (verified invariant).
+  Names and variant names are title-cased in the scraper
+  (`string.capwords`: `grass snake` -> `Grass Snake`,
+  `-vendor-` unchanged; `verify-monsters.py` expects this).
+  The Faldonpedia monster page shows `images/mob-art/<id>.png`
+  (130 of 168 monsters have art; `onerror` hides missing ones)
+  under the name, on a light neutral backdrop (`#d9d9d9`).
   `armor_class`, `damage_*`, `critical_*`, `religion*` are **not**
   stored in the record and are NULL in scrapes; unidentified bytes
   are preserved in the `raw` JSON column. Some binary values differ
@@ -205,8 +245,13 @@ There is no test suite; verification is per-change:
 - JS: `node --check js/faldon-map.js`, then drive the real functions
   in Node with stubbed `document`/`$`/`viewer`/`OpenSeadragon`
   (capture `$.get` callbacks so you control load order — that's how
-  the spawn-name race and the centre-tile bug were caught).
-  `faldonpedia.html`'s script can be tested the same way by
+  the spawn-name race and the centre-tile bug were caught). Stubs
+  must include `OpenSeadragon.MouseTracker` (spawn/portal clicks).
+  For page-level behaviour, jsdom harnesses (kept in `/tmp/domtest`,
+  not committed) load the real `index.html`/`faldonpedia.html` DOM,
+  stub OpenSeadragon/jQuery, feed real data files, and dispatch
+  real `focus`/`input`/`keydown`/`click`/`hashchange`/`message`
+  events. `faldonpedia.html`'s script can also be tested by
   extracting its `<script>` block and firing `hashchange`.
 - Serve-and-smoke: `python3 -m http.server` + `curl` the touched
   pages/data files for 200s. No sqlite3 CLI or pip needed beyond
