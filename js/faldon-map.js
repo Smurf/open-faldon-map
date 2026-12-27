@@ -471,6 +471,8 @@ function clearPortals(){
 
 // Side panel embedding faldonpedia.html (static, same-origin iframe).
 // ?embed=1 tells the Faldonpedia page to hide its own header.
+var pendingPanelRoute = null;
+
 function openFaldonpediaPanel(kind, id) {
     var panel = document.getElementById("faldonpedia_panel");
     var frame = document.getElementById("faldonpedia_frame");
@@ -478,6 +480,7 @@ function openFaldonpediaPanel(kind, id) {
     var title = document.getElementById("panel_title");
     if (!panel || !frame) return;
     var url = "faldonpedia.html?embed=1#/" + kind + "/" + id;
+    pendingPanelRoute = "#/" + kind + "/" + id;
     if (frame.getAttribute("src") !== url) {
         frame.setAttribute("src", url);
     }
@@ -501,6 +504,23 @@ function onFaldonpediaMessage(e) {
     var openLink = document.getElementById("panel_open");
     if (openLink && e.data.hash) {
         openLink.setAttribute("href", "faldonpedia.html" + e.data.hash);
+    }
+    // The route the panel was opened with is not a user selection
+    // inside the panel -- ignore it so clicking a spawn marker
+    // doesn't make the map jump. Later navigations to a monster
+    // select it on the map, as if chosen from the combobox.
+    if (e.data.hash === pendingPanelRoute) {
+        pendingPanelRoute = null;
+        return;
+    }
+    var panel = document.getElementById("faldonpedia_panel");
+    if (e.data.kind === "monster" && e.data.id != null && panel && !panel.hidden &&
+            parseInt(selectedMob, 10) !== e.data.id) {
+        var input = document.getElementById("monster_search");
+        if (input) input.value = monsterLabel(e.data.id);
+        clearPortals();
+        selectMonster(String(e.data.id));
+        drawPortals(currentMap);
     }
 }
 

@@ -25,7 +25,8 @@
   .list { columns:2; column-gap:36px; padding-left:18px; }
   .list li { margin:2px 0; break-inside:avoid; }
   .desc { color:#bbb; font-style:italic; max-width:720px; }
-  .mob-art { display:block; max-height:140px; max-width:280px; margin:8px 0 12px; image-rendering:pixelated; }
+  .mob-art { display:block; max-height:140px; max-width:280px; margin:8px 0 12px; padding:10px;
+             background:#d9d9d9; border-radius:6px; image-rendering:pixelated; }
   .none { color:#777; }
   .count { color:#777; font-size:14px; }
   body.embed header { display:none; }
@@ -168,7 +169,11 @@ function renderList(kind) {
 function notifyParentPanel() {
   if (window.parent === window) return;
   var title = document.title.replace(/ - Faldonpedia$/, "");
-  window.parent.postMessage({ type: "faldonpedia-route", title: title, hash: location.hash }, "*");
+  var m = location.hash.match(/^#\/(monster|item)\/(\d+)$/);
+  window.parent.postMessage({
+    type: "faldonpedia-route", title: title, hash: location.hash,
+    kind: m ? m[1] : null, id: m ? parseInt(m[2], 10) : null,
+  }, "*");
 }
 
 function render() {
