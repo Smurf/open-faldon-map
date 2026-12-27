@@ -32,7 +32,7 @@ format's authoritative reader:
     equivalent geometry; interpolation differs slightly).
 
 Usage:
-  render_map.py [--faldon-dir ../Faldon] [--out-dir static/maps/huge]
+  render_map.py [--faldon-dir ../Faldon] [--out-dir public/static/maps/huge]
                 [--map nm7 ...] [--dzsave]
 Defaults: every nm*.map under <faldon-dir>/Maps, PNGs named
 <mapnumber>.png in the out dir. With --dzsave, each rendered PNG
@@ -302,7 +302,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--faldon-dir", default="../Faldon",
                     help="game directory containing Maps/ and ArtDir/ (default ../Faldon)")
-    ap.add_argument("--out-dir", default="static/maps/huge")
+    ap.add_argument("--out-dir", default="public/static/maps/huge")
     ap.add_argument("--dzsave", action="store_true",
                     help="also tile each PNG for OpenSeadragon with vips dzsave")
     ap.add_argument("--map", action="append", dest="maps",

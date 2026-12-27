@@ -37,10 +37,17 @@ Sibling directories (not part of this repo, do not commit changes there):
 ## Running the site
 
 ```sh
-./start.sh    # podman httpd on :8090, serves the repo root
+./start.sh    # podman httpd on :8090, serves public/ as document root
 # or, equivalently:
-python3 -m http.server 8000   # from the repo root
+python3 -m http.server 8000 --directory public
 ```
+
+The servable site lives entirely under `public/` (pages, js, css,
+images, data .txt files, and generated map tiles under
+`public/static/maps/huge/`). Everything else at the repo root is
+tooling/docs (`utils/`, `AGENTS.md`, `MAP_SPAWNS_NOTES.md`,
+`start.sh`). Moving the site into `public/` keeps all internal
+relative URLs unchanged when `public/` is the document root.
 
 - `index.html` — the map viewer (OpenSeadragon over pre-rendered
   `map/huge/*.dzi` tiles; imagery is screenshot-stitched, not decoded
@@ -51,20 +58,21 @@ python3 -m http.server 8000   # from the repo root
 ## Repo map
 
 ```
-index.html                  map viewer page (links to faldonpedia.html)
-faldonpedia.html            GENERATED encyclopedia page (do not hand-edit)
-items.html weapons.html     GENERATED datatable pages (do not hand-edit)
-monsters.html drops.html
-human-warps.txt             38 curated portals (formerly portals.txt)
-extracted-warps.txt         178 warps extracted from .map files (CRLF!)
-monster-spawns-new.txt      spawn table the viewer loads (server-side data)
-monster-spawns.txt          owner's updated spawn table (NOT loaded by viewer; see below)
-monsters.txt                id -> name list, ids 0-168; row index == id
-js/faldon-map.js            map viewer logic (only first-party JS)
-js/openseadragon*.js, jquery.js   vendored libraries — don't edit
-map/huge/*.dzi              pre-rendered map tiles (pages 1-9)
-css/style.css               site styles (black theme, #00BFFF links)
-images/                     marker/mob art assets
+public/                     SERVABLE SITE ROOT (see above)
+  index.html                map viewer page (links to faldonpedia.html)
+  faldonpedia.html          GENERATED encyclopedia page (do not hand-edit)
+  items.html weapons.html   GENERATED datatable pages (do not hand-edit;
+  monsters.html drops.html  currently deleted in working tree)
+  human-warps.txt           38 curated portals (formerly portals.txt)
+  extracted-warps.txt       178 warps extracted from .map files (CRLF!)
+  monster-spawns-new.txt    spawn table the viewer loads (server-side data)
+  monster-spawns.txt        owner's updated spawn table (NOT loaded; see below)
+  monsters.txt              id -> name list, ids 0-168; row index == id
+  js/faldon-map.js          map viewer logic (only first-party JS)
+  js/openseadragon*.js, jquery.js  vendored libraries — don't edit
+  static/maps/huge/         GENERATED rendered maps + DZI tiles (gitignored)
+  css/style.css             site styles (black theme, #00BFFF links)
+  images/                   marker/mob art assets
 MAP_SPAWNS_NOTES.md         why spawns are NOT in .map; warp extraction notes
 utils/extract_map_objects.py    parse nm*.map -> warps / check spawns
 utils/cleanup_map_warps.py      drop extracted warps duplicating curated ones
@@ -149,7 +157,7 @@ Gotchas learned the hard way:
 
 `python3 utils/render_map.py [--map nm7 ...] [--dzsave]` renders every patched
 map in `../Faldon/Maps/` to
-`static/maps/huge/<N>.png` at 16384x8192 (with `--dzsave` also
+`public/static/maps/huge/<N>.png` at 16384x8192 (with `--dzsave` also
 running `vips dzsave <N>.png <N> --vips-concurrency=16 --overlap 16
 --compression 9 --suffix .png` (PNG tiles keep transparency
 outside the diamond; JPEG tiles would flatten it to white) to produce the `<N>.dzi` + `<N>_files/` tiles the
@@ -300,9 +308,9 @@ There is no test suite; verification is per-change:
 ## Key commands
 
 ```sh
-# serve
+# serve (document root is public/)
 ./start.sh                                     # podman, :8090
-python3 -m http.server 8000                    # alternative
+python3 -m http.server 8000 --directory public # alternative
 
 # rebuild DB + all pages from repo .dat files, then verify
 cd utils/faldonpedia && bash util/create-db.sh

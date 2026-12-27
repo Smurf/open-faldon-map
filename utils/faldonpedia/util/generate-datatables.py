@@ -3,7 +3,7 @@
 
 Uses the Python sqlite3 module directly (the previous version
 shellled out to the sqlite3 CLI) and writes items.html,
-weapons.html, monsters.html and drops.html to the repo root.
+weapons.html, monsters.html and drops.html to public/.
 """
 import html
 import sqlite3
@@ -13,6 +13,7 @@ from jinja2 import Environment, FileSystemLoader
 
 HERE = Path(__file__).resolve().parent            # util/
 ROOT = HERE.parents[2]                            # repo root
+PUBLIC = ROOT / "public"  # site root (served dir)
 DB = HERE.parent / "db/faldon-data.sqlite"
 
 ITEM_COLS = """
@@ -96,8 +97,8 @@ def main():
     conn = sqlite3.connect(DB)
     for filename, sql in QUERIES:
         rendered = template.render(sqlite_data=query_html(conn, sql))
-        (ROOT / filename).write_text(rendered)
-        print(f"wrote {ROOT / filename}")
+        (PUBLIC / filename).write_text(rendered)
+        print(f"wrote {PUBLIC / filename}")
 
 
 if __name__ == "__main__":

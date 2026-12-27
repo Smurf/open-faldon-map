@@ -11,9 +11,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent                    # util/
 ROOT = HERE.parents[2]                                    # repo root
+PUBLIC = ROOT / "public"  # site root (served dir)
 DB = HERE.parent / "db/faldon-data.sqlite"
 TEMPLATE = HERE / "faldonpedia-template.html"
-OUT = ROOT / "faldonpedia.html"
+OUT = PUBLIC / "faldonpedia.html"
 TOKEN = "/*__FALDONPEDIA_DATA__*/"
 
 WEAPON_TYPES = {0: "unclassified", 1: "sword", 2: "mace", 3: "axe",
