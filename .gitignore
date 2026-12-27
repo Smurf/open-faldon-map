@@ -2,6 +2,8 @@
 *.swo
 .venv
 huge/
+map/
+maps/
 *lock*
 __pycache__
 *.sqlite
