@@ -69,7 +69,9 @@ MAP_SPAWNS_NOTES.md         why spawns are NOT in .map; warp extraction notes
 utils/extract_map_objects.py    parse nm*.map -> warps / check spawns
 utils/cleanup_map_warps.py      drop extracted warps duplicating curated ones
 utils/faldonpedia/              objects/monsters .dat -> SQLite -> HTML pipeline
+utils/render_map.py             render Maps/nm*.map -> full-res 16384x8192 PNGs
 utils/monster-scraper/          legacy standalone scraper (superseded, ignore)
+rendered-maps/                  generator output PNGs (gitignored)
 notes/                          empty/legacy
 ```
 
@@ -136,6 +138,20 @@ Gotchas learned the hard way:
   `renderMapPills()`): A green outline marks maps containing the selected
   monster. There is no `monster_form`/`<select>` anymore — grep for
   `monster_select`/`map_select` before assuming old wiring.
+
+## Rendering full-resolution maps (`utils/render_map.py`)
+
+`python3 utils/render_map.py [--map nm7 ...]` renders every patched
+map in `../Faldon/Maps/` (only there — never the 2009 root maps) to
+`rendered-maps/nm<N>.png` at 16384x8192, porting the reference
+`Manager.dll` renderer (PC1Manager/MapManager from the supplied
+PC1Edit): PC1 u16-command sprites with the generated colour
+palette, tile icons from ArtDir/1, items from ArtDir/3, sector/
+layer draw order, tile step sx=16/sy=8 (diamond 32x16). **The
+viewer's iso step is likewise 16x8** (`tileHeight = 8` in
+`js/faldon-map.js`); it was 4 (half-height) until 2026-12-27 —
+spawn/portal markers plotted at half their correct Y before that.
+Rendered PNGs are gitignored outputs, not committed.
 
 ## Warps and spawns (map data)
 
