@@ -156,10 +156,12 @@ porting the reference
 PC1Edit): PC1 u16-command sprites with the generated colour
 palette, tile icons from ArtDir/1, items from ArtDir/3, sector/
 layer draw order, tile step sx=16/sy=8 (diamond 32x16). **The
-viewer's iso step is likewise 16x8** (`tileHeight = 8` in
-`js/faldon-map.js`, markers at diamond centres +16/+8); it was
-4 (half-height, sprite-corner) until 2026-12-27 — spawn/portal
-markers plotted at half their correct Y before that.
+viewer's marker projection currently **halves Y** (`tileHeight = 4` in
+`js/faldon-map.js`, markers at diamond centres +16/+4) — the
+owner found spawns/portals aligned that way in the browser
+(step-8 Y put them 2x too far down). If markers ever look
+compressed again after a fresh hard refresh, re-measure against
+a landmark tile before changing this back.
 Rendered PNGs/DZI tiles are gitignored outputs, not committed. Maps with no
 patched version (1, 3, 6) render only on explicit `--map nm1`
 etc., falling back to the 2009 root file (with a printed note).
