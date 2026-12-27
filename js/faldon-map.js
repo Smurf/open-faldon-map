@@ -20,6 +20,11 @@ var DEFAULT_MAP = "7";
 var currentMap = DEFAULT_MAP;
 var ALL_SPAWNS = -1;
 
+// Portal markers sat one tile down-right (+x axis) of their features;
+// shift portal source/destination points by -1 tile in x (JS only,
+// the warp files' coordinates are untouched).
+var PORTAL_TILE_OFFSET_X = -1;
+
 // Iso-project a tile to viewport coords (same math as drawSpawns),
 // plus the pixel coords used for distance-to-center comparisons.
 function tileToViewport(x, y) {
@@ -332,7 +337,7 @@ function parsePortals(data, source) {
             portal.source = source;
             //Calculate vx/vy for to coords
             //viewport coords
-            var x = parseInt(portal.to_x);
+            var x = parseInt(portal.to_x) + PORTAL_TILE_OFFSET_X;
             var y = parseInt(portal.to_y);
 
             var sx = (x - y) * tileWidth;
@@ -409,7 +414,7 @@ function drawPortals(mapNr) {
             var portal = portalData[i];
 
             if(portal.map != mapNr) continue;
-            var x = parseInt(portal.x);
+            var x = parseInt(portal.x) + PORTAL_TILE_OFFSET_X;
             var y = parseInt(portal.y);
 
             var sx = (x - y) * tileWidth;

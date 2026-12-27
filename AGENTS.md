@@ -132,6 +132,9 @@ Gotchas learned the hard way:
   `DEFAULT_MAP = "7"`. When changing `style.css`, bump the `?v=N`
   cache-buster on its `<link>` or browsers may keep the old sheet
   (that caused black-on-black dropdown text once).
+- Portal markers/destinations are offset by `PORTAL_TILE_OFFSET_X = -1`
+  tile in x in the JS only (warp file coords untouched) — they sat one
+  tile down-right (+x axis) of their features. Spawns are not offset.
 - Monster selection is a custom combobox (`#monster_search`), not a
   `<select>`: focus/browse button opens the full alphabetical list
   (discoverability), typing filters by name/id substring, and each
