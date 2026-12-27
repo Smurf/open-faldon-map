@@ -148,6 +148,7 @@ label {
   padding:8px 12px; background:#111; border-bottom:1px solid #333; font-size:14px;
 }
 .side-panel .panel-head a{ margin-right:10px; font-size:13px; }
+.side-panel .follow-switch{ font-size:13px; color:#ccc; margin-right:12px; cursor:pointer; white-space:nowrap; }
 .side-panel #panel_close{
   background:#222; color:#00BFFF; border:1px solid #555; border-radius:4px;
   padding:3px 9px; cursor:pointer;

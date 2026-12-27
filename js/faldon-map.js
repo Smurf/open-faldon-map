@@ -495,6 +495,11 @@ function openFaldonpediaPanel(kind, id) {
 // The embedded Faldonpedia posts its current route on every
 // navigation (breadcrumbs, drop clicks, ...); keep the panel
 // title and "Open full page" link in sync with it.
+function followSpawnsEnabled() {
+    var cb = document.getElementById("follow_spawns");
+    return !cb || cb.checked !== false;
+}
+
 function onFaldonpediaMessage(e) {
     var frame = document.getElementById("faldonpedia_frame");
     if (!frame || e.source !== frame.contentWindow) return;
@@ -515,6 +520,7 @@ function onFaldonpediaMessage(e) {
     }
     var panel = document.getElementById("faldonpedia_panel");
     if (e.data.kind === "monster" && e.data.id != null && panel && !panel.hidden &&
+            followSpawnsEnabled() &&
             parseInt(selectedMob, 10) !== e.data.id) {
         var input = document.getElementById("monster_search");
         if (input) input.value = monsterLabel(e.data.id);
@@ -668,6 +674,16 @@ function startApp() {
 
 
     window.addEventListener("message", onFaldonpediaMessage);
+    var followCb = document.getElementById("follow_spawns");
+    if (followCb) {
+        try {
+            var storedFollow = localStorage.getItem("faldonpedia_follow_spawns");
+            if (storedFollow !== null) followCb.checked = storedFollow === "1";
+        } catch (e) {}
+        followCb.addEventListener("change", function () {
+            try { localStorage.setItem("faldonpedia_follow_spawns", followCb.checked ? "1" : "0"); } catch (e) {}
+        });
+    }
     var panelClose = document.getElementById("panel_close");
     if (panelClose) panelClose.addEventListener("click", closeFaldonpediaPanel);
     document.addEventListener("keydown", function (e) {
