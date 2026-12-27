@@ -1,5 +1,6 @@
 body{
 	background-color:black;
+	color:#ddd;
 }
 
 a {
@@ -106,12 +107,12 @@ label {
   box-shadow:0 8px 24px rgba(0,0,0,.7);
 }
 .combobox-list li{
-  padding:5px 12px; cursor:pointer; color:#ddd; font-size:14px; white-space:nowrap;
+  padding:5px 12px; cursor:pointer; color:#eee; font-size:14px; white-space:nowrap;
 }
-.combobox-list li .meta{ color:#777; font-size:12px; margin-left:8px; }
+.combobox-list li .meta{ color:#aaa; font-size:12px; margin-left:8px; }
 .combobox-list li.active, .combobox-list li:hover{ background:#00BFFF; color:#000; }
-.combobox-list li.active .meta, .combobox-list li:hover .meta{ color:#333; }
-.combobox-list li.selected{ font-weight:bold; }
+.combobox-list li.active .meta, .combobox-list li:hover .meta{ color:#222; }
+.combobox-list li.selected{ font-weight:bold; background:#14313f; }
 .map-pills{ display:flex; gap:4px; align-items:center; }
 .map-pills .pill-label{ color:#999; font-size:14px; margin-right:2px; }
 .map-pill{
@@ -120,8 +121,10 @@ label {
 }
 .map-pill:hover{ border-color:#00BFFF; color:#fff; }
 .map-pill.active{ background:#00BFFF; color:#000; font-weight:bold; border-color:#00BFFF; }
+.map-pill.has-mob{ border-color:#00BFFF; color:#bfe9ff; background:#0d2f3f; font-weight:bold; }
 .map-pill.has-mob::after{ content:" *"; }
-.map-pill.active.has-mob::after{ content:" *"; }
+.map-pill.active.has-mob{ background:#00BFFF; color:#000; }
+.combobox input::placeholder{ color:#888; }
 .switch{ display:flex; align-items:center; gap:6px; cursor:pointer; font-size:14px; }
 .status{ color:#999; font-size:14px; }
 @media (max-width:760px){

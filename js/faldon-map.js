@@ -16,7 +16,8 @@ var tileWidth = 16;
 
 var osConfig, anno, viewer, db = {};
 var selectedMob;
-var currentMap = "7";
+var DEFAULT_MAP = "7";
+var currentMap = DEFAULT_MAP;
 var ALL_SPAWNS = -1;
 
 // Iso-project a tile to viewport coords (same math as drawSpawns),
@@ -251,7 +252,8 @@ function selectFromCombobox(id) {
     clearPortals();
     selectMonster(id);
     drawPortals(currentMap);
-    if (input) input.focus();
+    // Not refocusing the input here: the focus handler would
+    // immediately reopen the list we just closed.
 }
 
 function initMonsterCombobox() {
@@ -594,7 +596,7 @@ function startApp() {
     loadSpawns();
     startViewport();
     selectMonster(0);
-    selectMap(currentMap);
+    selectMap(DEFAULT_MAP);
 
 
     initMonsterCombobox();
