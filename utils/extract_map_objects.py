@@ -15,7 +15,7 @@ Monster/NPC spawns are NOT in these records (see MAP_SPAWNS_NOTES.md);
 --check-spawns demonstrates that against monster-spawns-new.txt.
 
 Usage:
-  extract_map_objects.py FALDON_DIR [--warps-out map-warps.txt]
+  extract_map_objects.py FALDON_DIR [--warps-out extracted-warps.txt]
                            [--check-spawns monster-spawns-new.txt]
   extract_map_objects.py --self-test
 

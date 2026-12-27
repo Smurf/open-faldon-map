@@ -109,16 +109,15 @@ function loadMonsters() {
         }
     });
 }
-function loadPortals() {
-    $.get("portals.txt", function(data) {
-        var lines = data.split("\n");
+function parsePortals(data, source) {
+        var lines = data.split(/\r?\n/);
         // Strip headers of first line
-        for (var i = 1; i < lines.length; i++){ 
+        for (var i = 1; i < lines.length; i++){
             pData = lines[i].split(",");
             if(pData[0] == "") continue;
 
             var portal = new Object();
-            
+
             portal.map = pData[0];
             portal.x = pData[1];
             portal.y = pData[2];
@@ -126,7 +125,8 @@ function loadPortals() {
             portal.to_x = pData[4];
             portal.to_y = pData[5];
             portal.note = pData[6];
-            portal.img = pData[7];
+            portal.img = pData[7] ? pData[7].trim() : "";
+            portal.source = source;
             //Calculate vx/vy for to coords
             //viewport coords
             var x = parseInt(portal.to_x);
@@ -143,7 +143,32 @@ function loadPortals() {
 
             portalData.push(portal);
         }
-    });
+}
+function loadPortals() {
+    // Human-curated and map-extracted warps are kept in separate files;
+    // both are loaded into portalData (tagged with .source) for drawing.
+    portalData.length = 0;
+    var remaining = 2;
+    function oneLoaded() {
+        remaining--;
+        if (remaining == 0) {
+            var show = document.getElementById("show_portals");
+            if (show && show.checked) {
+                clearPortals();
+                drawPortals(currentMap);
+            }
+        }
+    }
+    $.get("human-warps.txt", function(data) {
+        parsePortals(data, "human");
+    }).fail(function() {
+        console.error("Failed to load human-warps.txt");
+    }).always(oneLoaded);
+    $.get("extracted-warps.txt", function(data) {
+        parsePortals(data, "extracted");
+    }).fail(function() {
+        console.error("Failed to load extracted-warps.txt");
+    }).always(oneLoaded);
 }
 function loadSpawns() {
     $.get("monster-spawns-new.txt", function(data) {

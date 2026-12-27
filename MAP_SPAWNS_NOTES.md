@@ -11,7 +11,7 @@ editor-placed objects (warps, script triggers, decorations, placed
 objects). The existing spawn table was therefore *kept* as the source of
 truth, validated against the current maps, and de-duplicated (see below).
 What *is* newly extractable from the maps is the warp network:
-`map-warps.txt` (200 clusters) — see "Warps" below.
+`extracted-warps.txt` (178 clusters after de-duplication) — see "Warps" below.
 
 ## `.map` format used here
 
@@ -79,29 +79,36 @@ server spawn DB), not client files. Do not regenerate
 
 ## Warps (bonus extraction)
 
-`'W'` records *are* the warp tiles. Verified against `portals.txt`:
+`'W'` records *are* the warp tiles. Verified against the curated portal list (now `human-warps.txt`, formerly `portals.txt`):
 e.g. map7 (147,88) -> map8 (90,446) and map7 (329,8) -> map4 (435,471)
 match exactly; most other known warp-tile portals match within a few
 tiles (the txt coordinates are the standing/landing tile, the `.map`
 records cover the whole warp area). The 14 eth-gate portals in the map-4
 portal room have no `'W'` record (eth gates are likewise server-side).
 
-`map-warps.txt` lists all 200 warp clusters the maps contain (673 warp
-tiles, 22 of which duplicated a curated portal and were removed by
-`utils/cleanup_map_warps.py`, leaving 178 extracted + the 38 curated
-rows appended below them): map1 22, map2 40, map3 0, map4 165, map5 47, map6 11, map7 145,
-map8 187, map9 56), clustered by contiguous tiles with identical
-destination. Most are not in `portals.txt` (intra-map stairs/dungeon
-links and inter-map warps the old table missed). It uses the
-`portals.txt` column layout, but is **not** wired into the viewer:
-review/merge it into `portals.txt` deliberately (names/notes need human
-labels, and `flag` 1/2 clusters may be one-way).
+The warp data is kept in two separate files, both loaded by the
+viewer (`loadPortals()` in `js/faldon-map.js` parses both into
+`portalData`, tagged `.source` = `"human"` / `"extracted"`):
+
+- `human-warps.txt` — the 38 curated portals (formerly `portals.txt`)
+- `extracted-warps.txt` — extracted from the maps: 200 warp clusters
+  (673 warp tiles: map1 22, map2 40, map3 0, map4 165, map5 47, map6 11,
+  map7 145, map8 187, map9 56), clustered by contiguous tiles with
+  identical destination, minus 22 clusters that duplicated a curated
+  portal and were removed by `utils/cleanup_map_warps.py
+  extracted-warps.txt --human human-warps.txt` (leaving 178).
+
+Most extracted warps are not in `human-warps.txt` (intra-map
+stairs/dungeon links and inter-map warps the curated table missed);
+they carry machine notes instead of human labels, and `flag` 1/2
+clusters may be one-way.
 
 ## Regenerating
 
 ```sh
 python3 utils/extract_map_objects.py --self-test
 python3 utils/extract_map_objects.py /path/to/Faldon \
-    --warps-out map-warps.txt \
+    --warps-out extracted-warps.txt \
     --check-spawns monster-spawns-new.txt
+python3 utils/cleanup_map_warps.py extracted-warps.txt --human human-warps.txt
 ```
