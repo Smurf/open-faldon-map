@@ -78,7 +78,7 @@ function renderMapPills() {
     var holder = document.getElementById("map_pills");
     if (!holder) return;
     var mapsWithMob = selectedMob > 0 ? mapsWithMonster(selectedMob) : [];
-    var html = '<span class="pill-label">Map</span>';
+    var html = '';
     for (var i = 1; i <= 9; i++) {
         var cls = "map-pill";
         if (String(currentMap) === String(i)) cls += " active";
@@ -489,6 +489,21 @@ function openFaldonpediaPanel(kind, id) {
     panel.hidden = false;
 }
 
+// The embedded Faldonpedia posts its current route on every
+// navigation (breadcrumbs, drop clicks, ...); keep the panel
+// title and "Open full page" link in sync with it.
+function onFaldonpediaMessage(e) {
+    var frame = document.getElementById("faldonpedia_frame");
+    if (!frame || e.source !== frame.contentWindow) return;
+    if (!e.data || e.data.type !== "faldonpedia-route") return;
+    var title = document.getElementById("panel_title");
+    if (title && e.data.title) title.textContent = e.data.title;
+    var openLink = document.getElementById("panel_open");
+    if (openLink && e.data.hash) {
+        openLink.setAttribute("href", "faldonpedia.html" + e.data.hash);
+    }
+}
+
 function closeFaldonpediaPanel() {
     var panel = document.getElementById("faldonpedia_panel");
     if (panel) panel.hidden = true;
@@ -632,6 +647,7 @@ function startApp() {
     selectMap(DEFAULT_MAP);
 
 
+    window.addEventListener("message", onFaldonpediaMessage);
     var panelClose = document.getElementById("panel_close");
     if (panelClose) panelClose.addEventListener("click", closeFaldonpediaPanel);
     document.addEventListener("keydown", function (e) {

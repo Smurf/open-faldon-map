@@ -107,7 +107,7 @@ label {
 }
 .combobox button:hover{ border-color:#00BFFF; }
 .combobox-list{
-  position:absolute; top:100%; left:52px; margin:4px 0 0; padding:4px 0;
+  position:absolute; top:100%; left:0; margin:4px 0 0; padding:4px 0;
   list-style:none; background:#111; border:1px solid #555; border-radius:6px;
   max-height:340px; overflow-y:auto; min-width:300px; max-width:420px; z-index:20;
   box-shadow:0 8px 24px rgba(0,0,0,.7);
@@ -120,7 +120,6 @@ label {
 .combobox-list li.active .meta, .combobox-list li:hover .meta{ color:#222; }
 .combobox-list li.selected{ font-weight:bold; background:#14313f; }
 .map-pills{ display:flex; gap:4px; align-items:center; }
-.map-pills .pill-label{ color:#999; font-size:14px; margin-right:2px; }
 .map-pill{
   background:#222; color:#ccc; border:1px solid #555; border-radius:999px;
   padding:4px 11px; cursor:pointer; font-size:14px;
