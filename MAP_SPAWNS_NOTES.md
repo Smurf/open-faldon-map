@@ -87,7 +87,9 @@ records cover the whole warp area). The 14 eth-gate portals in the map-4
 portal room have no `'W'` record (eth gates are likewise server-side).
 
 `map-warps.txt` lists all 200 warp clusters the maps contain (673 warp
-tiles: map1 22, map2 40, map3 0, map4 165, map5 47, map6 11, map7 145,
+tiles, 22 of which duplicated a curated portal and were removed by
+`utils/cleanup_map_warps.py`, leaving 178 extracted + the 38 curated
+rows appended below them): map1 22, map2 40, map3 0, map4 165, map5 47, map6 11, map7 145,
 map8 187, map9 56), clustered by contiguous tiles with identical
 destination. Most are not in `portals.txt` (intra-map stairs/dungeon
 links and inter-map warps the old table missed). It uses the

@@ -12,7 +12,6 @@ map,x,y,to_map,to_x,to_y,note,images
 2,2,407,2,55,510,Warp nm2.map x2-2 y407-407 1tiles,images/warp-tile.png
 2,2,409,2,9,509,Warp nm2.map x2-2 y409-409 1tiles,images/warp-tile.png
 2,4,405,2,14,415,Warp nm2.map x4-4 y405-405 1tiles,images/warp-tile.png
-2,14,9,7,356,12,Warp nm2.map x14-14 y9-9 1tiles,images/warp-tile.png
 2,32,449,2,9,509,Warp nm2.map x32-32 y449-449 1tiles,images/warp-tile.png
 2,32,451,2,4,504,Warp nm2.map x32-32 y451-451 1tiles,images/warp-tile.png
 2,37,446,2,14,415,Warp nm2.map x37-37 y446-446 1tiles,images/warp-tile.png
@@ -31,8 +30,6 @@ map,x,y,to_map,to_x,to_y,note,images
 2,75,395,5,143,270,Warp nm2.map x75-75 y395-395 1tiles,images/warp-tile.png
 2,75,492,2,35,452,Warp nm2.map x75-76 y492-492 2tiles,images/warp-tile.png
 2,80,494,2,84,486,Warp nm2.map x80-81 y494-494 2tiles,images/warp-tile.png
-2,133,102,7,423,129,Warp nm2.map x133-133 y102-102 1tiles,images/warp-tile.png
-2,260,71,7,350,312,Warp nm2.map x260-260 y71-71 1tiles,images/warp-tile.png
 2,292,3,7,99,354,Warp nm2.map x292-293 y3-3 2tiles,images/warp-tile.png
 2,502,494,2,490,433,Warp nm2.map x501-503 y493-495 9tiles,images/warp-tile.png
 4,2,436,5,167,156,Warp nm4.map x1-3 y436-436 3tiles,images/warp-tile.png
@@ -43,11 +40,9 @@ map,x,y,to_map,to_x,to_y,note,images
 4,58,9,4,58,14,Warp nm4.map x58-58 y9-9 1tiles,images/warp-tile.png
 4,80,175,6,188,3,Warp nm4.map x80-81 y175-176 4tiles,images/warp-tile.png
 4,83,8,7,21,216,Warp nm4.map x83-83 y8-8 1tiles,images/warp-tile.png
-4,98,328,7,403,181,Warp nm4.map x98-98 y327-329 3tiles,images/warp-tile.png
 4,138,68,7,358,300,Warp nm4.map x138-139 y68-69 4tiles,images/warp-tile.png
 4,148,203,5,299,14,Warp nm4.map x148-148 y203-203 1tiles,images/warp-tile.png
 4,149,497,4,487,481,Warp nm4.map x148-150 y497-498 6tiles,images/warp-tile.png
-4,177,196,7,286,6,Warp nm4.map x176-178 y195-196 5tiles flag1,images/warp-tile.png
 4,201,240,6,106,505,Warp nm4.map x201-202 y240-240 2tiles,images/warp-tile.png
 4,201,495,7,38,14,Warp nm4.map x201-202 y494-496 6tiles,images/warp-tile.png
 4,222,89,6,288,10,Warp nm4.map x222-223 y89-89 2tiles,images/warp-tile.png
@@ -62,22 +57,17 @@ map,x,y,to_map,to_x,to_y,note,images
 4,325,463,4,327,466,Warp nm4.map x325-325 y463-463 1tiles flag1,images/warp-tile.png
 4,325,468,4,327,466,Warp nm4.map x325-325 y468-468 1tiles flag1,images/warp-tile.png
 4,330,132,4,419,83,Warp nm4.map x330-330 y132-132 1tiles,images/warp-tile.png
-4,341,105,4,408,506,Warp nm4.map x341-341 y104-106 3tiles flag1,images/warp-tile.png
-4,342,440,7,406,380,Warp nm4.map x341-343 y440-440 3tiles,images/warp-tile.png
 4,344,61,4,349,67,Warp nm4.map x344-345 y61-61 2tiles,images/warp-tile.png
 4,385,424,4,386,286,Warp nm4.map x385-386 y424-424 2tiles,images/warp-tile.png
 4,386,381,7,157,280,Warp nm4.map x386-386 y381-382 2tiles,images/warp-tile.png
 4,390,285,4,388,424,Warp nm4.map x390-391 y285-286 4tiles,images/warp-tile.png
 4,391,81,4,395,82,Warp nm4.map x391-391 y81-82 2tiles,images/warp-tile.png
 4,392,190,9,496,441,Warp nm4.map x392-392 y190-190 1tiles,images/warp-tile.png
-4,405,505,4,338,106,Warp nm4.map x405-405 y504-507 4tiles flag1,images/warp-tile.png
-4,422,97,7,501,153,Warp nm4.map x421-423 y97-98 6tiles,images/warp-tile.png
 4,434,477,7,330,12,Warp nm4.map x434-435 y476-478 6tiles,images/warp-tile.png
 4,437,42,4,172,366,Warp nm4.map x437-438 y40-43 6tiles,images/warp-tile.png
 4,437,226,5,54,243,Warp nm4.map x437-437 y226-226 1tiles,images/warp-tile.png
 4,440,343,7,443,339,Warp nm4.map x440-440 y343-343 1tiles,images/warp-tile.png
 4,491,491,7,286,113,Warp nm4.map x491-492 y491-492 4tiles,images/warp-tile.png
-4,493,435,7,297,254,Warp nm4.map x493-494 y435-435 2tiles,images/warp-tile.png
 4,495,175,5,342,63,Warp nm4.map x495-495 y175-175 1tiles,images/warp-tile.png
 5,34,34,5,39,35,Warp nm5.map x34-34 y33-35 3tiles,images/warp-tile.png
 5,48,2,8,4,8,Warp nm5.map x45-50 y0-4 26tiles,images/warp-tile.png
@@ -101,27 +91,17 @@ map,x,y,to_map,to_x,to_y,note,images
 7,67,195,1,160,356,Warp nm7.map x67-67 y195-195 1tiles,images/warp-tile.png
 7,68,195,1,161,356,Warp nm7.map x68-68 y195-195 1tiles,images/warp-tile.png
 7,97,356,2,295,8,Warp nm7.map x97-97 y355-357 3tiles,images/warp-tile.png
-7,148,87,8,90,446,Warp nm7.map x146-150 y85-89 16tiles,images/warp-tile.png
 7,157,277,4,386,378,Warp nm7.map x156-157 y276-278 5tiles,images/warp-tile.png
 7,188,207,9,246,183,Warp nm7.map x188-189 y206-208 6tiles,images/warp-tile.png
 7,215,328,1,74,299,Warp nm7.map x215-217 y327-329 8tiles,images/warp-tile.png
 7,220,450,7,220,446,Warp nm7.map x220-220 y450-450 1tiles flag1,images/warp-tile.png
 7,222,448,7,220,447,Warp nm7.map x222-222 y448-449 2tiles,images/warp-tile.png
 7,244,135,4,15,118,Warp nm7.map x244-244 y135-135 1tiles,images/warp-tile.png
-7,265,84,8,315,9,Warp nm7.map x264-266 y83-86 10tiles,images/warp-tile.png
 7,284,112,4,496,492,Warp nm7.map x284-284 y112-112 1tiles flag1,images/warp-tile.png
-7,286,8,4,177,199,Warp nm7.map x284-287 y6-9 14tiles,images/warp-tile.png
-7,294,255,4,491,430,Warp nm7.map x293-295 y254-256 9tiles,images/warp-tile.png
 7,295,353,9,35,35,Warp nm7.map x295-296 y353-354 4tiles,images/warp-tile.png
-7,329,8,4,435,471,Warp nm7.map x328-330 y8-9 6tiles,images/warp-tile.png
-7,347,311,2,263,71,Warp nm7.map x347-347 y311-311 1tiles,images/warp-tile.png
-7,355,7,2,14,6,Warp nm7.map x355-355 y7-7 1tiles,images/warp-tile.png
 7,370,184,4,50,118,Warp nm7.map x370-371 y183-185 6tiles,images/warp-tile.png
 7,376,121,8,480,69,Warp nm7.map x376-376 y121-122 2tiles,images/warp-tile.png
-7,402,182,4,102,327,Warp nm7.map x402-402 y182-183 2tiles,images/warp-tile.png
-7,406,380,4,342,439,Warp nm7.map x406-406 y380-380 1tiles,images/warp-tile.png
 7,411,60,8,490,437,Warp nm7.map x410-412 y59-61 9tiles,images/warp-tile.png
-7,421,127,2,135,104,Warp nm7.map x421-421 y127-127 1tiles,images/warp-tile.png
 7,429,1,4,9,203,Warp nm7.map x426-432 y0-2 21tiles flag1,images/warp-tile.png
 7,438,375,7,434,371,Warp nm7.map x438-438 y375-375 1tiles,images/warp-tile.png
 7,440,373,7,443,376,Warp nm7.map x440-440 y373-373 1tiles,images/warp-tile.png
@@ -134,7 +114,6 @@ map,x,y,to_map,to_x,to_y,note,images
 8,55,93,8,270,360,Warp nm8.map x55-55 y93-93 1tiles,images/warp-tile.png
 8,55,503,8,468,497,Warp nm8.map x55-56 y502-503 3tiles,images/warp-tile.png
 8,90,350,6,370,349,Warp nm8.map x90-90 y350-351 2tiles,images/warp-tile.png
-8,91,443,7,145,90,Warp nm8.map x90-92 y443-444 4tiles,images/warp-tile.png
 8,98,437,8,49,463,Warp nm8.map x98-98 y437-437 1tiles,images/warp-tile.png
 8,123,27,8,192,65,Warp nm8.map x123-123 y27-28 2tiles,images/warp-tile.png
 8,124,146,8,170,156,Warp nm8.map x123-125 y146-147 6tiles,images/warp-tile.png
@@ -157,7 +136,6 @@ map,x,y,to_map,to_x,to_y,note,images
 8,278,438,6,198,451,Warp nm8.map x278-278 y438-438 1tiles,images/warp-tile.png
 8,287,290,8,169,291,Warp nm8.map x286-288 y290-290 3tiles,images/warp-tile.png
 8,301,504,5,121,452,Warp nm8.map x301-301 y504-505 2tiles,images/warp-tile.png
-8,314,6,7,268,88,Warp nm8.map x314-315 y6-7 4tiles,images/warp-tile.png
 8,316,287,8,198,290,Warp nm8.map x316-316 y286-288 3tiles,images/warp-tile.png
 8,318,170,8,318,172,Warp nm8.map x318-318 y170-170 1tiles,images/warp-tile.png
 8,318,172,8,318,170,Warp nm8.map x318-318 y172-172 1tiles,images/warp-tile.png
@@ -199,3 +177,41 @@ map,x,y,to_map,to_x,to_y,note,images
 9,498,443,4,394,192,Warp nm9.map x498-498 y443-443 1tiles,images/warp-tile.png
 9,504,22,9,504,25,Warp nm9.map x504-504 y22-22 1tiles,images/warp-tile.png
 9,504,24,9,504,20,Warp nm9.map x504-504 y24-24 1tiles,images/warp-tile.png
+4,91,269,7,204,67,Valour,images/eth-gate.png
+7,204,67,4,89,267,Portal Room,images/eth-gate.png
+4,127,269,5,53,439,Midgard Shore,images/eth-gate.png
+5,53,439,4,89,267, Portal Room,images/eth-gate.png
+4,120,269,7,252,376,Thieves Town,images/eth-gate.png
+7,252,376,4,89,267,Portal Room,images/eth-gate.png
+4,101,250,6,283,451,Desert,images/eth-gate.png
+6,283,451,4,89,267,Portal Room,images/eth-gate.png
+4,109,247,5,471,12,Midgard Forest,images/eth-gate.png
+5,471,12,4,113,253,Portal Room,images/eth-gate.png
+4,85,262,6,72,171,Arakeen,images/eth-gate.png
+6,72,171,4,89,267,Portal Room,images/eth-gate.png
+4,82,270,5,84,255,Midgard,images/eth-gate.png
+5,84,255,4,89,267,Portal Room,images/eth-gate.png
+7,503,151,4,422,95,Fishing Hut,images/warp-tile.png
+4,421,95,7,503,151,Valour Dock,images/warp-tile.png
+7,402,181,4,102,327,The Depths,images/warp-tile.png
+4,98,324,7,402,181,Valour,images/warp-tile.png
+7,419,124,2,131,99,The Ant Nest,images/warp-tile.png
+2,131,99,7,419,124,Valour,images/warp-tile.png
+7,329,8,4,435,471,The Catacombs,images/warp-tile.png
+4,432,470,7,329,8,Valour,images/warp-tile.png
+4,404,501,4,336,102,Giant’s Graveyard,images/warp-tile.png
+4,336,102,4,404,501,The Catacombs,images/warp-tile.png
+7,282,6,4,177,197,The Mines,images/warp-tile.png
+4,177,197,7,282,6,Valour,images/warp-tile.png
+7,356,7,2,14,8,The Ant Nest North,images/warp-tile.png
+2,14,8,7,356,7,Valour,images/warp-tile.png
+7,266,85,8,315,8,Valour Sewers,images/warp-tile.png
+8,315,8,7,266,85,Valour,images/warp-tile.png
+7,295,256,4,495,435,Dragon’s Den,images/warp-tile.png
+4,495,435,7,295,256,Valour,images/warp-tile.png
+7,347,310,2,261,71,Hell Serpent Den,images/warp-tile.png
+2,261,71,7,347,310,Valour,images/warp-tile.png
+7,406,379,4,342,439,Dire Den,images/warp-tile.png
+4,342,439,7,406,379,Valour,images/warp-tile.png
+7,147,88,8,90,446,Winter Wolf Den,images/warp-tile.png
+8,90,446,7,147,88,Valour,images/warp-tile.png
