@@ -1,0 +1,224 @@
+# AGENTS.md — open-faldon-map
+
+Static site + data pipeline for the game **Faldon**: an interactive map
+viewer and a single-page encyclopedia ("Faldonpedia"), both generated
+from legacy game data files scraped into SQLite. There is no build
+step for the site itself; the Python generators under
+`utils/faldonpedia/` regenerate the DB and the HTML pages.
+
+Sibling directories (not part of this repo, do not commit changes there):
+
+- `../Faldon` — the game itself. **Treat as read-only.** Its data files
+  (e.g. `objects.dat`, `monsters.dat`, `nm*.map`) are the reference
+  source; repo copies of the `.dat` files live in
+  `utils/faldonpedia/data/` and are byte-identical to the 2009 legacy
+  files there.
+- `../faldon-exp` — reverse-engineering workspace. Its
+  `MAP_PORTALS_SPAWNS.md` records how the `.map` format and the
+  spawns-not-in-map conclusion were established.
+
+## Working conventions
+
+- Work on branch `james` (the active development branch). Check
+  `git status` first; the owner often has uncommitted edits in flight —
+  stage only your own files explicitly (`git add <paths>`), never
+  `git add -A` blindly.
+- Commit in small, descriptive commits (see `git log` for style),
+  usually one logical change at a time. Do not commit the SQLite DB:
+  `*.sqlite` is gitignored; `db/faldon-data.sqlite` is a local
+  artifact rebuilt by `create-db.sh`.
+- Regenerated HTML (`faldonpedia.html`, root datatable pages) is
+  committed; never hand-edit generated files — fix the generator
+  or template and regenerate.
+- Match the existing code style per area (vanilla JS in the viewer,
+  schema-driven Python scrapers in faldonpedia). No new frameworks,
+  no build tooling, no `npm` dependencies for site code.
+
+## Running the site
+
+```sh
+./start.sh    # podman httpd on :8090, serves the repo root
+# or, equivalently:
+python3 -m http.server 8000   # from the repo root
+```
+
+- `index.html` — the map viewer (OpenSeadragon over pre-rendered
+  `map/huge/*.dzi` tiles; imagery is screenshot-stitched, not decoded
+  from game art).
+- `faldonpedia.html` — the encyclopedia (generated, see below).
+  Deep links: `#/monster/<id>`, `#/item/<id>` (plural aliases work).
+
+## Repo map
+
+```
+index.html                  map viewer page (links to faldonpedia.html)
+faldonpedia.html            GENERATED encyclopedia page (do not hand-edit)
+items.html weapons.html     GENERATED datatable pages (do not hand-edit)
+monsters.html drops.html
+human-warps.txt             38 curated portals (formerly portals.txt)
+extracted-warps.txt         178 warps extracted from .map files (CRLF!)
+monster-spawns-new.txt      spawn table the viewer loads (server-side data)
+monsters.txt                id -> name list; row index == id (0-based file)
+js/faldon-map.js            map viewer logic (only first-party JS)
+js/openseadragon*.js, jquery.js   vendored libraries — don't edit
+map/huge/*.dzi              pre-rendered map tiles (pages 1-9)
+css/style.css               site styles (black theme, #00BFFF links)
+images/                     marker/mob art assets
+MAP_SPAWNS_NOTES.md         why spawns are NOT in .map; warp extraction notes
+utils/extract_map_objects.py    parse nm*.map -> warps / check spawns
+utils/cleanup_map_warps.py      drop extracted warps duplicating curated ones
+utils/faldonpedia/              objects/monsters .dat -> SQLite -> HTML pipeline
+utils/monster-scraper/          legacy standalone scraper (superseded, ignore)
+notes/                          empty/legacy
+```
+
+## Map viewer (`js/faldon-map.js`)
+
+Data flow: `loadPortals()` fetches **both** warp files
+(`human-warps.txt`, `extracted-warps.txt`) and merges them into
+`portalData` (each entry tagged `.source`); `loadMonsters()` +
+`loadSpawns()` load `monsters.txt` / `monster-spawns-new.txt`;
+`drawSpawns()` / `drawPortals()` project tile coords with
+`sx = (x - y) * 16 + 8192`, `sy = (x + y) * 4` over a 16384x8192 image.
+
+Gotchas learned the hard way:
+
+- **Async load races are real.** All data loads are async `$.get`s.
+  Never resolve cross-file references at load time (that's how spawn
+  tooltips got permanently blanked to "No name for ID …"): resolve
+  lazily at draw time (`monsterById` map in `drawSpawns`). If you add
+  a loader, redraw/refresh once everything has arrived, like
+  `loadPortals()` does.
+- `monsters.txt` names are space-padded — always `.trim()` them.
+  Its rows are 0-based with `index == id`, `0,-NONE-` first.
+- `extracted-warps.txt` has CRLF line endings; split on `/\r?\n/` and
+  trim the image field or URLs break.
+- Selecting a monster (`selectMonster`) picks a map containing it
+  (stays on the current map if possible), then centres the viewport
+  on its spawn nearest the map centre via `centerOnClosestSpawn()`.
+  "Centre" is the projected centre tile (256,256) → viewport
+  (0.5, 0.25), **not** image centre (0.5, 0.5) (≈ tile 512,512 in iso).
+  OSD sequence that works: `zoomTo(z, point, true)` then
+  `panTo(point, true)`.
+- `selectMonster`'s map-choice code is historically tangled (it calls
+  `selectMap` repeatedly). The final `selectMap(currentMap)` before
+  centering is the one that matters; don't "simplify" casually
+  without a browser test.
+
+## Warps and spawns (map data)
+
+- **Monster/NPC spawns are server-side; they are not in `nm*.map`**
+  (proven in `MAP_SPAWNS_NOTES.md`). Do not try to regenerate
+  `monster-spawns-new.txt` from map files. It was de-duplicated
+  (3,786 data rows; 4 map-10 tutorial rows kept though map 10 has
+  no image).
+- `.map` tile index is **column-major**: `idx = (x*512 + y)*8`
+  (row-major transposes everything and fails every cross-check).
+  Object records are 24 bytes chained per tile; `'W'` records are
+  warps (u16@5 dest x, u16@7 dest y, byte@9 dest map, byte@10 flag),
+  `'s'` records are script triggers, not spawns.
+- `utils/extract_map_objects.py` prefers patched `Maps/nm*.map`
+  (2025) over root `nm*.map` (2009). It has `--self-test` and
+  `--check-spawns` (the evidence generator for the table above).
+- Keep warp files separate: humans curate `human-warps.txt`;
+  machines regenerate `extracted-warps.txt`. After regenerating,
+  de-duplicate with
+  `utils/cleanup_map_warps.py extracted-warps.txt --human human-warps.txt`
+  (source within 5 tiles **and** same destination within 5 tiles;
+  idempotent, `--dry-run` available, `--self-test` must pass).
+
+## Faldonpedia pipeline (`utils/faldonpedia/`)
+
+```
+data/objects.dat  (499-byte records, 454 items)     json/object-schema.json
+data/monsters.dat (1072-byte records, 168 monsters) json/monster-schema.json
+        |                                                   |
+src/Items.py + ItemParserMixin        src/Monsters.py + MonsterParserMixin
+        |                                                   |
+objects-scraper.py                  monsters-scraper.py
+        +-------------------+-------------------------------+
+                            v
+                  db/faldon-data.sqlite   (gitignored, local artifact)
+                            |
+        util/generate-datatables.py  -> items/weapons/monsters/drops.html
+        util/generate-faldonpedia.py -> faldonpedia.html (template-driven)
+```
+
+Rebuild everything (the normal workflow after touching a scraper,
+schema, template, or a `.dat`):
+
+```sh
+cd utils/faldonpedia
+pip install -r requirements.txt   # SQLAlchemy>=2.0.36,<2.1
+bash util/create-db.sh            # scrapers + both HTML generators
+python3 util/verify-objects.py    # independent re-parse vs DB; must pass
+python3 util/verify-monsters.py   # independent re-parse vs DB; must pass
+```
+
+Semantics that are easy to get wrong (full detail in
+`objects-dat-notes.md` / `monsters-dat-notes.md` — read before editing):
+
+- IDs are 1-based record indexes in both files (objects: 1 = dagger;
+  monsters: 1 = grass snake, matching `monsters.txt`).
+- Objects: name/plural are **25-byte** fields; requirements/block are
+  LE unsigned u16; stat mods are offset-127 (`raw-127`); resistances
+  are signed bytes. Names are title-cased and apostrophes stripped
+  (existing behaviour the drop matching was written against).
+- Monsters: drop chances are **signed int16 fractions, 32767 = 100%**;
+  `monster_drops.chance` stores percent (`raw/32767*100`). Drops are
+  three parallel 20-slot arrays (items u16@0x113, amounts u32@0x13B,
+  chances int16@0x18B); a slot is used iff item id != 0.
+  `lore_max`/`taming_max` are derived as min+20 (verified invariant).
+  `armor_class`, `damage_*`, `critical_*`, `religion*` are **not**
+  stored in the record and are NULL in scrapes; unidentified bytes
+  are preserved in the `raw` JSON column. Some binary values differ
+  from the modern server's (2009 legacy file) — the binary wins.
+- Scrapers must stay idempotent: they clear their own tables before
+  inserting (re-running must not fail on PKs). `chunkify()` rejects
+  files whose size isn't a multiple of the record size.
+- SQLAlchemy gotcha: `monsters-scraper.py` imports `Items` for side
+  effects so the `monster_drops.item_id` FK target (`items`) resolves
+  in the shared metadata. Keep that import.
+- The old `drops.txt`/`drops-scraper.py` pipeline was deliberately
+  deleted (commit `43dfedb`); don't resurrect it or the
+  server-downloaded 682-item dataset. Repo `.dat` files are the only
+  data source. (`util/pull-objects-dat.sh` is legacy — don't use it.)
+
+## Testing
+
+There is no test suite; verification is per-change:
+
+- Python scrapers/utils: built-in `--self-test` where present
+  (`extract_map_objects.py`, `cleanup_map_warps.py`), plus the two
+  `verify-*.py` scripts after any DB rebuild (they re-parse the
+  `.dat` files independently of the scrapers and compare every field).
+- JS: `node --check js/faldon-map.js`, then drive the real functions
+  in Node with stubbed `document`/`$`/`viewer`/`OpenSeadragon`
+  (capture `$.get` callbacks so you control load order — that's how
+  the spawn-name race and the centre-tile bug were caught).
+  `faldonpedia.html`'s script can be tested the same way by
+  extracting its `<script>` block and firing `hashchange`.
+- Serve-and-smoke: `python3 -m http.server` + `curl` the touched
+  pages/data files for 200s. No sqlite3 CLI or pip needed beyond
+  `requirements.txt`; the repo `.venv` may be stale (py311) — prefer
+  system python3 + `pip install --user -r requirements.txt`.
+
+## Key commands
+
+```sh
+# serve
+./start.sh                                     # podman, :8090
+python3 -m http.server 8000                    # alternative
+
+# rebuild DB + all pages from repo .dat files, then verify
+cd utils/faldonpedia && bash util/create-db.sh
+python3 util/verify-objects.py && python3 util/verify-monsters.py
+
+# regenerate only the encyclopedia page
+python3 util/generate-faldonpedia.py
+
+# refresh extracted warps from game maps, de-dupe vs curated, re-check spawns
+python3 ../utils/extract_map_objects.py ../../Faldon \
+    --warps-out ../extracted-warps.txt --check-spawns ../monster-spawns-new.txt
+python3 ../utils/cleanup_map_warps.py ../extracted-warps.txt --human ../human-warps.txt
+```
