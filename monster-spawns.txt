@@ -1,3 +1,4 @@
+X,Y,Z,MapID,MobType,ScriptName
 69,303,0,1,55
 56,298,0,1,55
 43,320,0,1,55
