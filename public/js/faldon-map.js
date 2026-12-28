@@ -19,6 +19,10 @@ var selectedMob;
 var DEFAULT_MAP = "7";
 var currentMap = DEFAULT_MAP;
 var ALL_SPAWNS = -1;
+// MobType of -vendor- NPCs. A vendor spawn's Faldonpedia NPC id is
+// its 1-based order among the MobType-10 rows of monster-spawns.txt
+// -- the same numbering spawns-scraper.py assigns npc_locations.id.
+var VENDOR_MONSTER_ID = 10;
 
 // Portal markers sat one tile down-right (+x axis) of their features;
 // shift portal source/destination points by -1 tile in x (JS only,
@@ -381,6 +385,7 @@ function loadPortals() {
 function loadSpawns() {
     $.get("monster-spawns.txt", function(data) {
         var lines = data.split("\n");
+        var npcCount = 0;
 
         for (var i = 0; i < lines.length; i++) {
             var sData = lines[i].split(",");
@@ -394,6 +399,9 @@ function loadSpawns() {
             spawn.monster = sData[4];
             if (sData[5] != ""){
                 spawn.scriptName = sData[5];
+            }
+            if (spawn.monster == VENDOR_MONSTER_ID) {
+                spawn.npcId = ++npcCount;
             }
             // Name is resolved lazily in drawSpawns(): monsters.txt
             // and the spawn table load asynchronously, so resolving
@@ -478,7 +486,7 @@ function clearPortals(){
 // ?embed=1 tells the Faldonpedia page to hide its own header.
 var pendingPanelRoute = null;
 
-function openFaldonpediaPanel(kind, id) {
+function openFaldonpediaPanel(kind, id, panelTitle) {
     var panel = document.getElementById("faldonpedia_panel");
     var frame = document.getElementById("faldonpedia_frame");
     var openLink = document.getElementById("panel_open");
@@ -492,7 +500,7 @@ function openFaldonpediaPanel(kind, id) {
     if (openLink) openLink.setAttribute("href", "faldonpedia.html#/" + kind + "/" + id);
     if (title) {
         var info = kind === "monster" ? monsterById[id] : null;
-        title.textContent = info ? info.name : "Faldonpedia";
+        title.textContent = panelTitle || (info ? info.name : "Faldonpedia");
     }
     panel.hidden = false;
 }
@@ -598,7 +606,14 @@ function drawSpawns(mapNr, monsterId) {
             element: elem,
             clickHandler: function (e) {
                 var sp = e.eventSource.element.spawn;
-                openFaldonpediaPanel("monster", sp.monster);
+                // A named vendor is an NPC, not just a -vendor-
+                // monster spawn: open its NPC page. Unnamed spawns
+                // (and every other monster) keep the monster page.
+                if (sp.scriptName && sp.npcId) {
+                    openFaldonpediaPanel("npc", sp.npcId, sp.scriptName);
+                } else {
+                    openFaldonpediaPanel("monster", sp.monster);
+                }
             }
         });
         console.log("Spawn for " + monsterId + " found at x: " + vx + " , y: " + vy);
