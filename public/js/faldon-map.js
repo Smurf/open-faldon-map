@@ -379,7 +379,7 @@ function loadPortals() {
     }).always(oneLoaded);
 }
 function loadSpawns() {
-    $.get("monster-spawns-new.txt", function(data) {
+    $.get("monster-spawns.txt", function(data) {
         var lines = data.split("\n");
 
         for (var i = 0; i < lines.length; i++) {
