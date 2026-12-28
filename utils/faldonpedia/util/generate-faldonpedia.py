@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Generate the single-page Faldonpedia (repo-root faldonpedia.html).
 
-Reads db/faldon-data.sqlite and embeds all monsters, items and
-drops as JSON into util/faldonpedia-template.html. Routes in the
-page are hash-based deep links: #/monster/<id> and #/item/<id>.
+Reads db/faldon-data.sqlite and embeds all monsters, items, drops
+and NPC locations as JSON into util/faldonpedia-template.html.
+Routes in the page are hash-based deep links: #/monster/<id>,
+#/item/<id> and #/npc/<npc_locations.id>.
 """
 import json
 import sqlite3
@@ -79,12 +80,22 @@ def main():
     for it in items:
         it["type_name"] = type_names.get(it["type_name"], "unknown")
 
-    data = json.dumps({"monsters": monsters, "items": items},
+    # One entry per npc_locations row: an NPC is a -vendor- spawn
+    # at a place, named by script_name when the source provides one
+    # (currently always NULL). monster_id is always the -vendor-
+    # monster (10), kept per-row so the page can link back to it.
+    npcs = [{"id": r["id"], "monster_id": r["monster_id"],
+             "x": r["x"], "y": r["y"], "z": r["z"],
+             "map_id": r["map_id"], "script_name": r["script_name"]}
+            for r in db.execute("SELECT * FROM npc_locations ORDER BY id")]
+
+    data = json.dumps({"monsters": monsters, "items": items, "npcs": npcs},
                       separators=(",", ":")).replace("</", "<\\/")
     html = TEMPLATE.read_text()
     assert TOKEN in html, f"template missing data token {TOKEN}"
     OUT.write_text(html.replace(TOKEN, data))
-    print(f"wrote {OUT} ({len(monsters)} monsters, {len(items)} items)")
+    print(f"wrote {OUT} ({len(monsters)} monsters, {len(items)} items, "
+          f"{len(npcs)} npcs)")
 
 
 if __name__ == "__main__":

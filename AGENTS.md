@@ -53,7 +53,7 @@ relative URLs unchanged when `public/` is the document root.
   `map/huge/*.dzi` tiles; imagery is screenshot-stitched, not decoded
   from game art).
 - `faldonpedia.html` — the encyclopedia (generated, see below).
-  Deep links: `#/monster/<id>`, `#/item/<id>` (plural aliases work).
+  Deep links: `#/monster/<id>`, `#/item/<id>`, `#/npc/<id>` (plural aliases work; NPC ids are `npc_locations.id` rows, labelled by script name or `-vendor- #<id>` + map/coords).
 
 ## Repo map
 
@@ -223,10 +223,15 @@ shows lava, the root file's tile header says dark floor).
 ```
 data/objects.dat  (499-byte records, 454 items)     json/object-schema.json
 data/monsters.dat (1072-byte records, 168 monsters) json/monster-schema.json
+public/monster-spawns.txt (viewer spawn table, server-side data)
         |                                                   |
 src/Items.py + ItemParserMixin        src/Monsters.py + MonsterParserMixin
         |                                                   |
 objects-scraper.py                  monsters-scraper.py
+        +-------------------+-------------------------------+
+src/Spawns.py + SpawnParserMixin <- public/monster-spawns.txt
+        |                        spawns-scraper.py (monster_spawns /
+        |                        npc_locations for -vendor- id 10)
         +-------------------+-------------------------------+
                             v
                   db/faldon-data.sqlite   (gitignored, local artifact)
@@ -244,6 +249,7 @@ pip install -r requirements.txt   # SQLAlchemy>=2.0.36,<2.1
 bash util/create-db.sh            # scrapers + both HTML generators
 python3 util/verify-objects.py    # independent re-parse vs DB; must pass
 python3 util/verify-monsters.py   # independent re-parse vs DB; must pass
+python3 util/verify-spawns.py     # independent re-parse vs DB; must pass
 ```
 
 Semantics that are easy to get wrong (full detail in
@@ -314,7 +320,7 @@ python3 -m http.server 8000 --directory public # alternative
 
 # rebuild DB + all pages from repo .dat files, then verify
 cd utils/faldonpedia && bash util/create-db.sh
-python3 util/verify-objects.py && python3 util/verify-monsters.py
+python3 util/verify-objects.py && python3 util/verify-monsters.py && python3 util/verify-spawns.py
 
 # regenerate only the encyclopedia page
 python3 util/generate-faldonpedia.py

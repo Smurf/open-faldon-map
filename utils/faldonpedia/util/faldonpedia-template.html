@@ -37,10 +37,11 @@
   <h1><a href="#/" style="color:#fff">Faldonpedia</a></h1>
   <nav>
     <a href="#/monsters">Monsters</a>
+    <a href="#/npcs">NPCs</a>
     <a href="#/items">Items</a>
     <a href="index.html">Map</a>
   </nav>
-  <input id="search" type="search" placeholder="Search monsters and items..." size="30">
+  <input id="search" type="search" placeholder="Search monsters, NPCs and items..." size="30">
 </header>
 <main id="app">Loading...</main>
 
@@ -50,6 +51,7 @@ if (new URLSearchParams(location.search).has("embed")) document.body.classList.a
 const DATA = /*__FALDONPEDIA_DATA__*/;
 const monstersById = new Map(DATA.monsters.map(m => [m.id, m]));
 const itemsById = new Map(DATA.items.map(i => [i.id, i]));
+const npcsById = new Map(DATA.npcs.map(n => [n.id, n]));
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtChance = c => (c == null ? "" : (+c).toFixed(4).replace(/\.?0+$/, "") + "%");
@@ -86,16 +88,41 @@ function itemList(filter) {
     rows.map(i => `<li><a href="#/item/${i.id}">${esc(i.name)}</a> <span class="count">${esc(i.type_name)}</span></li>`).join("") + "</ul>";
 }
 
+// An NPC is a -vendor- spawn at a place: script_name when the
+// source provides one, otherwise "-vendor- #<id>" plus its map and
+// tile coords, which is also what the NPC list is searchable by.
+function npcLabel(n) {
+  const place = `map ${n.map_id} (${n.x}, ${n.y}, ${n.z})`;
+  return n.script_name ? `${n.script_name} - ${place}`
+                       : `-vendor- #${n.id} - ${place}`;
+}
+
+const byNpc = (a, b) =>
+  (a.script_name || "").localeCompare(b.script_name || "") ||
+  a.map_id - b.map_id || a.id - b.id;
+
+function npcList(filter) {
+  const q = (filter || "").trim().toLowerCase();
+  const rows = DATA.npcs.filter(n =>
+    !q || npcLabel(n).toLowerCase().includes(q) ||
+    "-vendor-".includes(q) ||
+    (n.script_name || "").toLowerCase().includes(q)).sort(byNpc);
+  return `<p class="count">${rows.length} npcs</p><ul class="list">` +
+    rows.map(n => `<li><a href="#/npc/${n.id}">${esc(npcLabel(n))}</a>` +
+      (n.script_name ? ` <span class="count">-vendor-</span>` : "") +
+      `</li>`).join("") + "</ul>";
+}
+
 function renderHome() {
   document.title = "Faldonpedia";
   const q = searchBox() ? searchBox().value : "";
   document.getElementById("app").innerHTML =
     `<h2>Faldonpedia</h2>
-     <p class="sub">${DATA.monsters.length} monsters &middot; ${DATA.items.length} items.
+     <p class="sub">${DATA.monsters.length} monsters &middot; ${DATA.items.length} items &middot; ${DATA.npcs.length} npcs.
      Pick a monster to see its drops, then click a drop to see the item &mdash;
      every entry is deep-linkable (e.g. <a href="#/monster/4">#/monster/4</a>).</p>
-     <div id="results">${q ? monsterList(q) + itemList(q)
-                             : monsterList("") + itemList("")}</div>`;
+     <div id="results">${q ? monsterList(q) + npcList(q) + itemList(q)
+                             : monsterList("") + npcList("") + itemList("")}</div>`;
 }
 
 function renderMonster(id) {
@@ -117,6 +144,9 @@ function renderMonster(id) {
                ["Experience", m.exp], ["Lore", `${m.lore_min} to ${m.lore_max}`],
                ["Taming", `${m.taming_min} to ${m.taming_max}`]])}
     <p>Resistances: ${resChips(m.resistances)}</p>
+    ${DATA.npcs.some(n => n.monster_id === m.id) ?
+      `<h3>NPC locations</h3><p>Every NPC is a ${esc(m.name)} spawn: ` +
+      `<a href="#/npcs">browse the ${DATA.npcs.filter(n => n.monster_id === m.id).length} NPC locations</a>.</p>` : ""}
     <h3>Drops (${(m.drops || []).length})</h3>
     ${drops ? `<table><tr><th>Item</th><th>Amount</th><th>Chance</th></tr>${drops}</table>`
             : '<p class="none">No drops recorded.</p>'}`;
@@ -151,6 +181,27 @@ function renderItem(id) {
                 : '<p class="none">No monster drops this.</p>'}`;
 }
 
+function renderNpc(id) {
+  const n = npcsById.get(id);
+  if (!n) return renderNotFound("npc", id);
+  const label = npcLabel(n);
+  document.title = `${n.script_name || "-vendor- #" + n.id} - Faldonpedia`;
+  const monster = monstersById.get(n.monster_id);
+  // Other locations sharing this NPC's script name, when named.
+  const sameName = n.script_name
+    ? DATA.npcs.filter(o => o.id !== n.id && o.script_name === n.script_name)
+    : [];
+  document.getElementById("app").innerHTML = `
+    <p class="crumbs"><a href="#/">Faldonpedia</a> / <a href="#/npcs">NPCs</a> / ${esc(label)}</p>
+    <h2>${esc(label)}</h2>
+    <img class="mob-art" src="images/mob-art/${n.monster_id}.png" alt="${esc(monster ? monster.name : "-vendor-")} art" onerror="this.remove()">
+    <p class="sub">npc #${n.id} &middot; a <a href="#/monster/${n.monster_id}">${esc(monster ? monster.name : "-vendor-")}</a> spawn</p>
+    ${statRows([["Map", n.map_id], ["X", n.x], ["Y", n.y], ["Z", n.z],
+               ["Script name", n.script_name ? esc(n.script_name) : '<span class="none">none recorded</span>']])}
+    ${sameName.length ? `<h3>Also at (${sameName.length})</h3><ul class="list">` +
+      sameName.map(o => `<li><a href="#/npc/${o.id}">${esc(npcLabel(o))}</a></li>`).join("") + "</ul>" : ""}`;
+}
+
 function renderNotFound(kind, id) {
   document.title = "Not found - Faldonpedia";
   document.getElementById("app").innerHTML =
@@ -163,13 +214,14 @@ function renderList(kind) {
   const q = searchBox() ? searchBox().value : "";
   document.getElementById("app").innerHTML =
     `<p class="crumbs"><a href="#/">Faldonpedia</a> / ${kind}s</p><h2>${kind}s</h2>` +
-    `<div id="results">${kind === "monster" ? monsterList(q) : itemList(q)}</div>`;
+    `<div id="results">${kind === "monster" ? monsterList(q)
+                     : kind === "npc" ? npcList(q) : itemList(q)}</div>`;
 }
 
 function notifyParentPanel() {
   if (window.parent === window) return;
   var title = document.title.replace(/ - Faldonpedia$/, "");
-  var m = location.hash.match(/^#\/(monster|item)\/(\d+)$/);
+  var m = location.hash.match(/^#\/(monster|item|npc)\/(\d+)$/);
   window.parent.postMessage({
     type: "faldonpedia-route", title: title, hash: location.hash,
     kind: m ? m[1] : null, id: m ? parseInt(m[2], 10) : null,
@@ -183,6 +235,8 @@ function render() {
     tail ? renderMonster(parseInt(tail, 10)) : renderList("monster");
   } else if (head === "item" || head === "items") {
     tail ? renderItem(parseInt(tail, 10)) : renderList("item");
+  } else if (head === "npc" || head === "npcs") {
+    tail ? renderNpc(parseInt(tail, 10)) : renderList("npc");
   } else {
     renderHome();
   }
