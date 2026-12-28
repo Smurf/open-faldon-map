@@ -167,3 +167,17 @@
 166,ice skater    
 167,elf           
 168,elf           
+169,ladybug       
+170,daijou        
+171,strong warrior
+172,serpent       
+173,doom beetle   
+174,dung beetle   
+175,medium warrior
+176,warrior       
+177,human         
+178,mage          
+179,medium mage   
+180,strong mage   
+181,pigvine       
+182,tarantula
